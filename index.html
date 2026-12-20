@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#3a0a4a">
+<title>Feria del Conocimiento</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Trebuchet MS",sans-serif;color:#fff;overflow-x:hidden;
+background:repeating-linear-gradient(90deg,#b3122b 0 60px,#f6e7c1 60px 120px);}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,rgba(40,0,60,.55),rgba(20,0,40,.92));z-index:0}
+#app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:16px;text-align:center}
+h1{font-family:Georgia,serif;font-size:2.2rem;margin:6px 0;color:#ffd23f;text-shadow:3px 3px #b3122b}
+.card{background:rgba(255,255,255,.1);border:3px solid #ffd23f;border-radius:20px;padding:18px;margin:12px 0;backdrop-filter:blur(4px)}
+button{font:inherit;cursor:pointer}
+.big{background:#ffd23f;color:#3a0a4a;border:none;border-radius:40px;padding:14px 34px;font-size:1.3rem;font-weight:bold;box-shadow:0 5px #b3122b;transition:.1s}
+.big:hover{transform:translateY(-2px)}.big:active{transform:translateY(4px);box-shadow:0 1px #b3122b}
+.opt{display:block;width:100%;margin:8px 0;padding:12px;border-radius:14px;border:2px solid #fff;background:rgba(255,255,255,.15);color:#fff;font-size:1.05rem;transition:.15s}
+.opt:hover:not(:disabled){background:rgba(255,210,63,.35);transform:scale(1.02)}
+.opt.ok{background:#1fa34a;border-color:#9dffb8}.opt.bad{background:#c0182f;animation:shake .4s}
+#bar{height:10px;background:rgba(255,255,255,.2);border-radius:10px;overflow:hidden}#bar i{display:block;height:100%;background:#ffd23f;width:0;transition:.4s}
+.stage{display:flex;align-items:center;gap:10px;justify-content:center}
+.clown{width:135px;flex:none}
+.bubble{background:#fff;color:#3a0a4a;border-radius:18px;padding:10px 14px;position:relative;font-weight:bold;min-width:150px;text-align:left}
+.bubble::before{content:"";position:absolute;left:-12px;top:50%;border:8px solid transparent;border-right-color:#fff;border-left:0;transform:translateY(-50%)}
+.hide{display:none}
+#cast{position:fixed;bottom:0;left:0;width:100%;height:90px;pointer-events:none;z-index:2;overflow:hidden}
+.actor{position:absolute;bottom:0;font-size:3rem;animation:cross 6s linear forwards}
+@keyframes cross{from{left:-80px}to{left:105%}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-60px) rotate(180deg)}}
+.bob{animation:bob 1.2s infinite}.hop{animation:jump .8s 2}
+.conf{position:fixed;top:-20px;font-size:1.6rem;z-index:5;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.exp{text-align:left;background:rgba(255,255,255,.12);border-radius:12px;padding:10px;margin:8px 0;font-size:.95rem}
+.exp b.g{color:#9dffb8}.exp b.r{color:#ff9aa8}
+.mini{position:absolute;font-size:2.2rem;animation:bob 2s infinite}
+
+#bw{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:130px;margin:6px 0}
+#balloon{font-size:40px;line-height:1;transition:font-size .1s linear;transform-origin:bottom center;filter:hue-rotate(0deg)}
+#balloon.pop{animation:popA .4s forwards}
+#balloon.wob{animation:wob .25s infinite}
+@keyframes wob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes popA{50%{transform:scale(1.8)}100%{transform:scale(1)}}
+#tnum{font-size:2.4rem;font-weight:bold;color:#ffd23f;min-width:70px}
+#tnum.low{color:#ff5a6e}
+#mute{position:fixed;top:10px;right:10px;z-index:9;background:#ffd23f;border:none;border-radius:50%;width:46px;height:46px;font-size:1.4rem}
+
+html{-webkit-text-size-adjust:100%}
+button,.opt{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{min-height:100dvh;padding-bottom:110px}
+#app{padding-top:max(16px,env(safe-area-inset-top))}
+.opt{min-height:50px}
+@media (max-width:520px){
+h1{font-size:1.5rem}
+.card{padding:12px;border-radius:16px}
+.clown{width:84px}
+.bubble{font-size:.9rem;padding:8px 10px;min-width:0}
+#q{font-size:1.15rem}
+.opt{font-size:1rem;padding:12px 10px}
+.big{font-size:1.1rem;padding:12px 24px;width:100%;margin:4px 0}
+#bw{height:110px}#tnum{font-size:2rem;min-width:50px}
+.actor{font-size:2.3rem}#cast{height:70px}
+#mute{width:40px;height:40px;font-size:1.2rem;top:max(8px,env(safe-area-inset-top))}
+}
+
+.opt{font-size:1.25rem!important;font-weight:900;color:#12002b!important;min-height:68px;padding:18px 14px!important;margin:12px 0!important;border:3px solid #fff!important;border-radius:18px!important;text-shadow:none;letter-spacing:.3px;transition:.15s}
+.opt:nth-child(4n+1){background:#39ff14!important;box-shadow:0 0 18px #39ff14,0 5px 0 #1a9c00}
+.opt:nth-child(4n+2){background:#ff2bd6!important;box-shadow:0 0 18px #ff2bd6,0 5px 0 #a0008a;color:#fff!important}
+.opt:nth-child(4n+3){background:#00f0ff!important;box-shadow:0 0 18px #00f0ff,0 5px 0 #0088a0}
+.opt:nth-child(4n+4){background:#fff200!important;box-shadow:0 0 18px #fff200,0 5px 0 #a09200}
+.opt:hover:not(:disabled){filter:brightness(1.12);transform:scale(1.03)}
+.opt:active:not(:disabled){transform:translateY(4px)}
+.opt:disabled:not(.ok):not(.bad){opacity:.45;filter:saturate(.5)}
+.opt.ok{background:#fff!important;color:#0a7a2e!important;border:5px solid #39ff14!important;box-shadow:0 0 28px #39ff14!important;opacity:1!important}
+.opt.ok::before{content:"✔ "}
+.opt.bad{background:#ff1744!important;color:#fff!important;border:4px solid #fff!important;box-shadow:0 0 24px #ff1744!important;opacity:1!important}
+.opt.bad::before{content:"✘ "}
+@media (max-width:520px){.opt{font-size:1.15rem!important;min-height:64px}.clown{width:105px}}
+
+.opt{font-size:1rem!important;min-height:44px!important;padding:9px 12px!important;margin:6px 0!important;border-width:2px!important;border-radius:14px!important;box-shadow:0 0 10px currentColor,0 3px 0 rgba(0,0,0,.35)!important}
+.opt:nth-child(4n+1){box-shadow:0 0 12px #39ff14,0 3px 0 #1a9c00!important}
+.opt:nth-child(4n+2){box-shadow:0 0 12px #ff2bd6,0 3px 0 #a0008a!important}
+.opt:nth-child(4n+3){box-shadow:0 0 12px #00f0ff,0 3px 0 #0088a0!important}
+.opt:nth-child(4n+4){box-shadow:0 0 12px #fff200,0 3px 0 #a09200!important}
+#q{font-size:1.2rem;margin:6px 0}#bw{height:96px;margin:2px 0}#count{margin:4px 0}#game.card{padding:12px}
+.parade{position:absolute;bottom:0;left:-380px;display:flex;align-items:flex-end;gap:16px;animation:crossP linear forwards}
+@keyframes crossP{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 420px))}}
+.parade .pc{font-size:2.6rem;animation:bob .9s infinite}
+.pwrap{position:relative}
+.pp{width:54px;transform-origin:bottom center;animation:limp .65s infinite}
+@keyframes limp{0%,100%{transform:translateY(0) rotate(-7deg)}35%{transform:translateY(-9px) rotate(5deg)}65%{transform:translateY(0) rotate(-2deg)}}
+.pbub{position:absolute;bottom:92px;left:-10px;white-space:nowrap;background:#fff;color:#3a0a4a;border-radius:10px;padding:3px 9px;font-size:.78rem;font-weight:bold}
+@media (max-width:520px){.opt{font-size:.95rem!important;min-height:42px!important;padding:8px 10px!important}.pp{width:44px}.parade .pc{font-size:2.1rem}.pbub{bottom:76px;font-size:.7rem}#cast{height:80px}#bw{height:84px}}
+
+body{padding-bottom:0!important}
+body.playing h1{display:none}
+body.playing #app{padding:8px 12px}
+body.playing #stage{padding:6px 8px;margin:6px 0}
+body.playing .clown{width:62px!important}
+body.playing .bubble{font-size:.85rem;padding:6px 9px}
+body.playing #game.card{padding:8px 10px;margin:6px 0}
+body.playing #bw{height:76px;margin:0}
+body.playing #tnum{font-size:1.6rem;min-width:44px}
+body.playing #count,body.playing #cat{font-size:.85rem;margin:2px 0}
+body.playing #q{font-size:1.05rem;margin:4px 0}
+body.playing .opt{min-height:40px!important;padding:7px 10px!important;margin:5px 0!important;font-size:.95rem!important}
+body.playing #next{padding:8px 20px;font-size:1rem;margin-top:4px}
+#end{max-height:calc(100dvh - 150px);overflow-y:auto}
+.endart{margin:6px auto;max-width:300px}.endart svg{width:100%;height:auto}
+.twk{animation:tw 1s infinite alternate}@keyframes tw{from{opacity:.3}to{opacity:1}}
+.wob2{transform-origin:40px 47px;animation:wb 1.2s infinite alternate}@keyframes wb{from{transform:rotate(4deg)}to{transform:rotate(9deg)}}
+.fin{animation:fin 3s infinite alternate}@keyframes fin{from{transform:translateX(0)}to{transform:translateX(40px)}}
+
+.card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(30,0,50,.6)!important}
+html,body{height:100%}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto}
+#intro:not(.hide){flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#game:not(.hide){flex:1;display:flex;flex-direction:column;min-height:0}
+#opts{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0}
+body.playing .opt{flex:1 1 auto;max-height:76px;margin:4px 0!important}
+#end:not(.hide){flex:1;overflow-y:auto;max-height:none}
+#balloon{font-size:48px;transform-origin:bottom center;will-change:transform}
+#balloon.wob{animation:wobr .25s infinite}
+@keyframes wobr{25%{rotate:-8deg}75%{rotate:8deg}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.flash{position:absolute;inset:0;animation:fl .6s forwards}@keyframes fl{from{opacity:.8}to{opacity:0}}
+.pt{position:absolute;font-size:1.5rem;animation:pt .95s ease-out forwards;will-change:transform}
+@keyframes pt{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
+.ban{position:absolute;left:50%;top:38%;font-size:1.9rem;font-weight:900;color:#fff200;text-shadow:0 0 12px #ff2bd6,3px 3px #b3122b;text-align:center;animation:ban 1.8s forwards;white-space:nowrap}
+@keyframes ban{0%{transform:translate(-50%,-50%) scale(.2) rotate(-10deg);opacity:0}20%{transform:translate(-50%,-50%) scale(1.2) rotate(3deg);opacity:1}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+.shake{animation:shk .45s}@keyframes shk{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@media (max-width:520px){#app{padding-left:10px;padding-right:10px}.ban{font-size:1.5rem}}
+
+#joker{background:#fff200;color:#12002b;border:2px solid #fff;border-radius:20px;padding:4px 12px;font-weight:bold;font-size:.85rem;box-shadow:0 0 10px #fff200;margin:2px 0}
+#joker:disabled{opacity:.4;box-shadow:none}
+.share{display:block;text-decoration:none;text-align:center;margin:10px 0;background:#25d366!important;color:#fff!important;box-shadow:0 5px #128c4a!important}
+.bubble::before{border-right-color:var(--bb,#fff)!important}
+#say{transition:background .4s}
+</style></head><body>
+<noscript><div style="position:relative;z-index:9;background:#900;color:#fff;padding:10px">Tu navegador o visor tiene JavaScript bloqueado. Descarga el archivo y ábrelo en Chrome o Safari.</div></noscript>
+<div id="app">
+<h1>🎪 Feria del Conocimiento 🎪</h1>
+<div class="stage card" id="stage">
+<svg class="clown bob" id="clownsvg" viewBox="0 -8 120 148">
+<path d="M16 58 Q4 100 20 132 Q30 104 34 80 Z" fill="#241a20"/><path d="M104 58 Q116 100 100 132 Q90 104 86 80 Z" fill="#241a20"/>
+<path d="M18 140 L26 114 Q60 128 94 114 L102 140 Z" fill="#2f5a4a" stroke="#d4a017" stroke-width="2"/>
+<path d="M44 118 L60 140 L76 118 Q60 126 44 118 Z" fill="#c1272d"/>
+<path d="M42 108 Q60 128 78 108 L72 124 L60 114 L48 124 Z" fill="#fff" stroke="#bbb" stroke-width="1"/>
+<circle cx="30" cy="128" r="3" fill="#d4a017"/><circle cx="90" cy="128" r="3" fill="#d4a017"/>
+<ellipse cx="60" cy="72" rx="30" ry="33" fill="#c98f66" stroke="#4a2c1a" stroke-width="2"/>
+<ellipse cx="47" cy="63" rx="10" ry="8" fill="#fff"/><ellipse cx="73" cy="63" rx="10" ry="8" fill="#fff"/>
+<circle cx="48" cy="64" r="4.5" fill="#222"/><circle cx="74" cy="64" r="4.5" fill="#222"/>
+<path d="M36 53 Q47 50 56 56" stroke="#241a20" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M64 52 Q74 46 84 54" stroke="#241a20" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="38" cy="80" r="6" fill="#ff5a6e" opacity=".7"/><circle cx="82" cy="80" r="6" fill="#ff5a6e" opacity=".7"/>
+<circle cx="60" cy="76" r="8" fill="#e11"/><circle cx="57" cy="73" r="2.5" fill="#fff" opacity=".8"/>
+<path d="M46 86 Q60 80 74 86 Q60 84 46 86 Z" fill="#241a20"/>
+<path d="M50 98 Q60 118 70 98 Q60 104 50 98 Z" fill="#241a20"/>
+<path id="mouth" d="M46 91 Q60 101 76 88" stroke="#7a0010" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M24 50 Q60 36 96 50 L96 58 Q60 46 24 58 Z" fill="#c1272d"/>
+<path d="M26 50 L6 42 L12 62 L28 58 Z" fill="#c1272d"/><circle cx="40" cy="50" r="2" fill="#fff"/><circle cx="60" cy="47" r="2" fill="#fff"/><circle cx="80" cy="49" r="2" fill="#fff"/>
+<path d="M10 48 Q26 4 60 2 Q94 4 110 48 Q60 30 10 48 Z" fill="#2f4f45" stroke="#d4a017" stroke-width="2.5"/>
+<path d="M32 16 Q20 -6 40 -2 Q48 4 40 18 Z" fill="#f3f3f3" stroke="#bbb"/>
+<circle cx="60" cy="0" r="6" fill="#ffd23f"/>
+<text x="60" y="26" font-size="16" text-anchor="middle" fill="#d4a017">☠</text>
+</svg>
+<div class="bubble" id="say">¡Arrr! ¡Bienvenido a bordo, grumete!</div>
+</div>
+
+<div id="intro" class="card">
+<h2>⚓ ¡Bienvenido a bordo, grumete! ⚓</h2>
+<p>¡Arrr! Soy <b>Razulillo</b>, el payaso pirata más sabio (y más burlón) de los siete mares. ¡Iza las velas, que zarpamos! Te esperan 10 preguntas al azar de un banco de 149 preguntas (15 segundos cada una, ¡o el globo explota!) de ciencia, historia, geografía, arte y más. ¿Te atreves al reto?</p>
+<p id="hint" style="font-size:.9rem;color:#ffd23f">🎵 Toca en cualquier parte para activar la música</p>
+<button class="big" onclick="startQuiz()">🎟️ ¡Entrar a la feria!</button>
+</div>
+
+<div id="game" class="card hide">
+<div id="bar"><i></i></div>
+<div id="bw"><div id="balloon">🎈</div><div id="tnum">15</div></div>
+<p id="count"></p><p id="cat" style="color:#ffd23f;margin:0"></p>
+<button id="joker" onclick="useJoker()">🪙 Comodín 50/50</button>
+<h2 id="q"></h2><div id="opts"></div>
+<button class="big hide" id="next" onclick="next()">Siguiente ➜</button>
+</div>
+
+<div id="end" class="card hide"></div>
+</div>
+<button id="mute" onclick="toggleMusic()" title="Música">🎵</button>
+<div id="fx"></div>
+<div id="cast"></div>
+<script>
+const Q=[["Ciencia", "¿Qué planeta es conocido como el planeta rojo?", ["Marte", "Venus", "Júpiter", "Mercurio"], 0, "Marte se ve rojizo por el óxido de hierro en su superficie."], ["Ciencia", "¿Cuál es el símbolo químico del oro?", ["Au", "Ag", "Or", "Go"], 0, "Au viene del latín 'aurum'."], ["Ciencia", "¿Cuántos huesos tiene el cuerpo humano adulto?", ["206", "186", "256", "306"], 0, "Un adulto tiene 206 huesos; los bebés nacen con más."], ["Ciencia", "¿Qué gas necesitan las plantas para la fotosíntesis?", ["Dióxido de carbono", "Oxígeno", "Nitrógeno", "Helio"], 0, "Absorben CO₂ y liberan oxígeno."], ["Ciencia", "¿Cuál es el animal terrestre más rápido?", ["Guepardo", "León", "Caballo", "Antílope"], 0, "El guepardo supera los 100 km/h en carreras cortas."], ["Ciencia", "¿Cuál es el planeta más grande del sistema solar?", ["Júpiter", "Saturno", "Neptuno", "Tierra"], 0, "Júpiter tiene más masa que todos los demás planetas juntos."], ["Ciencia", "¿Cuál es la fórmula química del agua?", ["H₂O", "CO₂", "O₂", "NaCl"], 0, "Dos átomos de hidrógeno y uno de oxígeno."], ["Ciencia", "¿Qué órgano bombea la sangre por el cuerpo?", ["El corazón", "El hígado", "Los pulmones", "El estómago"], 0, "El corazón impulsa la sangre por todo el sistema circulatorio."], ["Ciencia", "¿Cuántos planetas tiene el sistema solar?", ["8", "7", "9", "10"], 0, "Plutón se clasificó como planeta enano en 2006."], ["Ciencia", "¿A qué velocidad viaja la luz, aproximadamente?", ["300,000 km/s", "30,000 km/s", "150,000 km/s", "3,000,000 km/s"], 0, "La luz viaja a cerca de 299,792 km por segundo en el vacío."], ["Ciencia", "¿Qué gas es el más abundante en el aire que respiramos?", ["Nitrógeno", "Oxígeno", "Dióxido de carbono", "Hidrógeno"], 0, "El aire tiene cerca de 78% de nitrógeno y 21% de oxígeno."], ["Ciencia", "¿Cuál es el hueso más largo del cuerpo humano?", ["Fémur", "Tibia", "Húmero", "Costilla"], 0, "El fémur está en el muslo."], ["Ciencia", "¿Quién formuló la teoría de la relatividad?", ["Albert Einstein", "Isaac Newton", "Galileo Galilei", "Charles Darwin"], 0, "Einstein publicó la relatividad especial en 1905 y la general en 1915."], ["Ciencia", "¿Cuál es el elemento más abundante del universo?", ["Hidrógeno", "Oxígeno", "Carbono", "Hierro"], 0, "El hidrógeno forma la mayor parte de la materia ordinaria del universo."], ["Ciencia", "¿A cuántos grados Celsius hierve el agua al nivel del mar?", ["100 °C", "90 °C", "110 °C", "120 °C"], 0, "A nivel del mar, el agua hierve a 100 °C."], ["Ciencia", "¿Qué vitamina produce el cuerpo con la luz del sol?", ["Vitamina D", "Vitamina C", "Vitamina A", "Vitamina B12"], 0, "La piel sintetiza vitamina D al recibir rayos UVB."], ["Ciencia", "¿Cuál es el órgano más grande del cuerpo humano?", ["La piel", "El hígado", "El intestino", "El cerebro"], 0, "La piel cubre todo el cuerpo y es el órgano más extenso."], ["Ciencia", "¿Qué planeta es famoso por sus anillos visibles?", ["Saturno", "Marte", "Mercurio", "Venus"], 0, "Los anillos de Saturno son de hielo y roca."], ["Cuerpo humano", "¿Cuántos dientes tiene un adulto con dentadura completa?", ["32", "28", "30", "36"], 0, "Incluye 4 muelas del juicio."], ["Cuerpo humano", "¿Qué mineral ayuda a fortalecer huesos y dientes?", ["Calcio", "Sodio", "Potasio", "Cobre"], 0, "La leche y las verduras verdes aportan calcio."], ["Cuerpo humano", "¿Con qué sentido se relaciona la cóclea?", ["Oído", "Vista", "Olfato", "Gusto"], 0, "La cóclea está en el oído interno y convierte el sonido en señales nerviosas."], ["Naturaleza", "¿Cuál es el mamífero más grande del mundo?", ["Ballena azul", "Elefante", "Jirafa", "Tiburón ballena"], 0, "La ballena azul puede medir más de 25 m."], ["Naturaleza", "¿Cuántas patas tiene una araña?", ["8", "6", "10", "12"], 0, "Las arañas son arácnidos y tienen ocho patas."], ["Naturaleza", "¿Qué animal aparece en el escudo nacional de México?", ["Águila real", "Jaguar", "Quetzal", "Lobo"], 0, "Un águila parada sobre un nopal devora una serpiente."], ["Naturaleza", "¿Qué ave no vuela y vive en regiones muy frías del sur?", ["Pingüino", "Albatros", "Gaviota", "Pelícano"], 0, "Los pingüinos nadan muy bien pero no vuelan."], ["Naturaleza", "¿Qué mariposa migra miles de kilómetros hasta bosques de Michoacán y el Estado de México?", ["Mariposa monarca", "Mariposa azul", "Polilla luna", "Mariposa cometa"], 0, "Hiberna en bosques de oyamel."], ["Naturaleza", "¿A qué grupo de animales pertenece el murciélago?", ["Mamíferos", "Aves", "Reptiles", "Insectos"], 0, "Es el único mamífero capaz de volar de verdad."], ["Naturaleza", "¿Cuál es el desierto cálido más grande del mundo?", ["Sahara", "Gobi", "Atacama", "Kalahari"], 0, "El Sahara ocupa gran parte del norte de África."], ["Naturaleza", "¿Cuántos corazones tiene un pulpo?", ["3", "1", "2", "4"], 0, "Dos bombean a las branquias y uno al resto del cuerpo."], ["Geografía", "¿Cuál es el río más caudaloso de América?", ["Amazonas", "Misisipi", "Orinoco", "Bravo"], 0, "El Amazonas es de los más largos y el más caudaloso del mundo."], ["Geografía", "¿Cuál es la capital de Japón?", ["Tokio", "Osaka", "Kioto", "Seúl"], 0, "Tokio es la capital desde 1868."], ["Geografía", "¿Cuál es el océano más grande?", ["Pacífico", "Atlántico", "Índico", "Ártico"], 0, "El Pacífico cubre cerca de un tercio de la Tierra."], ["Geografía", "¿En qué continente está Egipto?", ["África", "Asia", "Europa", "Oceanía"], 0, "Egipto está en el noreste de África."], ["Geografía", "¿Cuál es la capital de Argentina?", ["Buenos Aires", "Córdoba", "Montevideo", "Santiago"], 0, "Buenos Aires está a orillas del Río de la Plata."], ["Geografía", "¿Cuál es el país más grande del mundo por territorio?", ["Rusia", "Canadá", "China", "Estados Unidos"], 0, "Rusia abarca más de 17 millones de km²."], ["Geografía", "¿Cuál es la montaña más alta del mundo sobre el nivel del mar?", ["Everest", "K2", "Kilimanjaro", "Mont Blanc"], 0, "El Everest mide unos 8,849 m."], ["Geografía", "¿Cuál es el pico más alto de México?", ["Pico de Orizaba", "Popocatépetl", "Iztaccíhuatl", "Nevado de Toluca"], 0, "El Pico de Orizaba (Citlaltépetl) supera los 5,600 m."], ["Geografía", "¿Cuántas entidades federativas tiene México?", ["32", "30", "31", "33"], 0, "31 estados más la Ciudad de México."], ["Geografía", "¿Cuál es la capital del estado de Guanajuato?", ["Guanajuato", "León", "Irapuato", "Celaya"], 0, "León es la ciudad más poblada, pero la capital es Guanajuato."], ["Geografía", "¿Cuál es el continente más pequeño?", ["Oceanía", "Europa", "Antártida", "África"], 0, "Oceanía es el de menor superficie."], ["Geografía", "¿Qué país tiene forma de bota?", ["Italia", "Grecia", "Portugal", "Chile"], 0, "La península italiana parece una bota."], ["Geografía", "¿Qué río forma gran parte de la frontera entre México y Estados Unidos?", ["Río Bravo", "Río Colorado", "Río Lerma", "Río Balsas"], 0, "En Estados Unidos se llama Río Grande."], ["Geografía", "¿Cuál es la capital de Brasil?", ["Brasilia", "Río de Janeiro", "São Paulo", "Salvador"], 0, "Brasilia se inauguró en 1960."], ["Geografía", "¿Cuál es el lago natural más grande de México?", ["Chapala", "Pátzcuaro", "Cuitzeo", "Texcoco"], 0, "Chapala está entre Jalisco y Michoacán."], ["Geografía", "¿Qué país es el más poblado del mundo según la ONU?", ["India", "China", "Estados Unidos", "Indonesia"], 0, "India superó a China en 2023."], ["Historia", "¿En qué año inició la Independencia de México?", ["1810", "1821", "1910", "1857"], 0, "El Grito de Dolores fue el 16 de septiembre de 1810."], ["Historia", "¿Qué civilización construyó Machu Picchu?", ["Inca", "Maya", "Azteca", "Olmeca"], 0, "Los incas lo levantaron en el siglo XV."], ["Historia", "¿Qué cultura fundó Tenochtitlan?", ["Mexica", "Tolteca", "Zapoteca", "Tarasca"], 0, "Los mexicas la fundaron en 1325, hoy Ciudad de México."], ["Historia", "¿En qué año llegó Colón a América?", ["1492", "1500", "1521", "1453"], 0, "Colón llegó el 12 de octubre de 1492."], ["Historia", "¿Quién fue el primer presidente de Estados Unidos?", ["George Washington", "Abraham Lincoln", "Thomas Jefferson", "John Adams"], 0, "Gobernó de 1789 a 1797."], ["Historia", "¿En qué año inició la Revolución Mexicana?", ["1910", "1810", "1917", "1929"], 0, "Comenzó el 20 de noviembre de 1910."], ["Historia", "¿Qué civilización construyó las pirámides de Giza?", ["Egipcia", "Romana", "Griega", "Persa"], 0, "Las pirámides son tumbas de faraones."], ["Historia", "¿Quién fue la primera persona en pisar la Luna?", ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "John Glenn"], 0, "Ocurrió el 20 de julio de 1969 con el Apolo 11."], ["Historia", "¿En qué año cayó el Muro de Berlín?", ["1989", "1961", "1975", "1991"], 0, "Cayó el 9 de noviembre de 1989."], ["Historia", "¿Qué presidente mexicano es llamado 'Benemérito de las Américas'?", ["Benito Juárez", "Porfirio Díaz", "Francisco I. Madero", "Lázaro Cárdenas"], 0, "Juárez defendió la República y promulgó las Leyes de Reforma."], ["Historia", "¿Qué cultura construyó Chichén Itzá?", ["Maya", "Azteca", "Zapoteca", "Tolteca"], 0, "Está en Yucatán y es una de las nuevas siete maravillas del mundo."], ["Historia", "¿En qué año terminó la Segunda Guerra Mundial?", ["1945", "1939", "1918", "1950"], 0, "Terminó en 1945 con la rendición de Alemania y Japón."], ["Historia", "¿En qué año se promulgó la Constitución mexicana vigente?", ["1917", "1857", "1824", "1910"], 0, "Se promulgó el 5 de febrero de 1917 en Querétaro."], ["Historia", "¿Quién avisó a los conspiradores que fueron descubiertos en 1810?", ["Josefa Ortiz de Domínguez", "Leona Vicario", "Gertrudis Bocanegra", "Margarita Maza"], 0, "'La Corregidora' mandó el aviso desde Querétaro."], ["Historia", "¿En qué ciudad está la Alhóndiga de Granaditas, escenario de una batalla en 1810?", ["Guanajuato", "Dolores Hidalgo", "San Miguel de Allende", "León"], 0, "Fue tomada por los insurgentes el 28 de septiembre de 1810."], ["Historia", "¿Qué imperio gobernó Julio César antes de ser asesinado?", ["Romano", "Griego", "Otomano", "Persa"], 0, "Fue asesinado en el año 44 a. C."], ["Arte y literatura", "¿Quién pintó la Mona Lisa?", ["Leonardo da Vinci", "Miguel Ángel", "Rafael", "Van Gogh"], 0, "La pintó a inicios del siglo XVI."], ["Arte y literatura", "¿Quién escribió 'Don Quijote de la Mancha'?", ["Miguel de Cervantes", "Lope de Vega", "García Márquez", "Borges"], 0, "Se publicó en 1605 y 1615."], ["Arte y literatura", "¿Qué pintora mexicana es famosa por sus autorretratos?", ["Frida Kahlo", "María Izquierdo", "Remedios Varo", "Leonora Carrington"], 0, "Frida pintó numerosos autorretratos."], ["Arte y literatura", "¿Cuántas cuerdas tiene una guitarra estándar?", ["6", "4", "5", "8"], 0, "Se afinan Mi, La, Re, Sol, Si, Mi."], ["Arte y literatura", "¿Quién pintó 'La noche estrellada'?", ["Vincent van Gogh", "Claude Monet", "Pablo Picasso", "Salvador Dalí"], 0, "Van Gogh la pintó en 1889."], ["Arte y literatura", "¿Quién escribió 'Cien años de soledad'?", ["Gabriel García Márquez", "Mario Vargas Llosa", "Julio Cortázar", "Carlos Fuentes"], 0, "Es una obra del realismo mágico, publicada en 1967."], ["Arte y literatura", "¿Quién compuso la Novena Sinfonía con el 'Himno a la alegría'?", ["Beethoven", "Mozart", "Bach", "Chopin"], 0, "Beethoven la estrenó en 1824."], ["Arte y literatura", "¿Quién escribió 'Romeo y Julieta'?", ["William Shakespeare", "Charles Dickens", "Molière", "Dante"], 0, "Shakespeare la escribió a finales del siglo XVI."], ["Arte y literatura", "¿Quién pintó el 'Guernica'?", ["Pablo Picasso", "Joan Miró", "Diego Velázquez", "Goya"], 0, "Lo pintó en 1937 sobre el bombardeo de Guernica."], ["Arte y literatura", "¿Quién escribió 'Pedro Páramo'?", ["Juan Rulfo", "Octavio Paz", "Carlos Fuentes", "Juan José Arreola"], 0, "Se publicó en 1955."], ["Arte y literatura", "¿Quién escribió 'El principito'?", ["Antoine de Saint-Exupéry", "Julio Verne", "Víctor Hugo", "Hans Christian Andersen"], 0, "Se publicó en 1943."], ["Arte y literatura", "¿Qué escritora novohispana es conocida como 'la Décima Musa'?", ["Sor Juana Inés de la Cruz", "Rosario Castellanos", "Elena Poniatowska", "Frida Kahlo"], 0, "Vivió en el siglo XVII y escribió poesía y teatro."], ["Arte y literatura", "¿Cuántas notas hay en la escala musical básica?", ["7", "5", "8", "12"], 0, "Do, re, mi, fa, sol, la y si."], ["Arte y literatura", "¿Qué muralista mexicano pintó murales en el Palacio Nacional?", ["Diego Rivera", "José Clemente Orozco", "Rufino Tamayo", "David Alfaro Siqueiros"], 0, "Rivera pintó allí murales sobre la historia de México."], ["Matemáticas", "¿Cuánto es 12 × 12?", ["144", "122", "124", "164"], 0, "12 × 12 = 144."], ["Matemáticas", "¿Cuántos lados tiene un hexágono?", ["6", "5", "7", "8"], 0, "Hexa significa seis."], ["Matemáticas", "¿Cuál es la raíz cuadrada de 81?", ["9", "7", "8", "11"], 0, "9 × 9 = 81."], ["Matemáticas", "¿Cuánto es el 15% de 200?", ["30", "15", "20", "25"], 0, "200 × 0.15 = 30."], ["Matemáticas", "¿Cuántos grados suman los ángulos de un triángulo?", ["180°", "90°", "270°", "360°"], 0, "Los tres ángulos siempre suman 180°."], ["Matemáticas", "¿Cuál es el valor aproximado de pi?", ["3.14", "2.71", "1.61", "4.13"], 0, "Pi es la razón entre la circunferencia y el diámetro."], ["Matemáticas", "¿Cuál de estos es un número primo?", ["17", "15", "21", "27"], 0, "17 solo se divide entre 1 y entre sí mismo."], ["Matemáticas", "¿Cuántos lados tiene un octágono?", ["8", "6", "7", "10"], 0, "Octa significa ocho."], ["Matemáticas", "¿Cuánto es 7 × 8?", ["56", "54", "48", "63"], 0, "7 × 8 = 56."], ["Matemáticas", "¿Cuánto es 2 elevado a la 5?", ["32", "10", "16", "64"], 0, "2×2×2×2×2 = 32."], ["Matemáticas", "¿Cuántos minutos hay en 3 horas?", ["180", "120", "150", "360"], 0, "3 × 60 = 180."], ["Deportes", "¿Cada cuántos años se juega el Mundial de Futbol?", ["4", "2", "3", "5"], 0, "Se juega cada cuatro años."], ["Deportes", "¿Cuántos jugadores por equipo hay en la cancha en futbol?", ["11", "9", "10", "12"], 0, "Once por equipo, incluyendo al portero."], ["Deportes", "¿Cuántos aros tiene la bandera olímpica?", ["5", "4", "6", "7"], 0, "Representan los cinco continentes unidos."], ["Deportes", "¿Qué selección ganó el Mundial de Qatar 2022?", ["Argentina", "Francia", "Brasil", "Croacia"], 0, "Argentina venció a Francia en penales."], ["Deportes", "¿Cuántos puntos vale un tiro de tres puntos en baloncesto?", ["3", "2", "4", "1"], 0, "Se anota desde detrás de la línea de tres puntos."], ["Deportes", "¿En qué deporte se juega el torneo de Wimbledon?", ["Tenis", "Golf", "Críquet", "Polo"], 0, "Se juega sobre césped en Londres."], ["Deportes", "¿Cuántos jugadores de un equipo de voleibol están en la cancha?", ["6", "5", "7", "8"], 0, "Son seis por equipo."], ["Deportes", "¿Qué tres países fueron sede del Mundial de Futbol 2026?", ["México, Estados Unidos y Canadá", "México, Brasil y Argentina", "Estados Unidos, Canadá y Costa Rica", "México, Colombia y Estados Unidos"], 0, "México fue el primer país sede de tres Mundiales: 1970, 1986 y 2026."], ["Cultura mexicana", "¿Qué platillo mexicano es típico de Puebla y lleva chocolate y chiles?", ["Mole poblano", "Pozole", "Tamal", "Sopes"], 0, "El mole poblano es emblema de Puebla."], ["Cultura mexicana", "¿Qué festividad se celebra el 2 de noviembre en México?", ["Día de Muertos", "Día de Reyes", "Noche Buena", "Carnaval"], 0, "Es Patrimonio Cultural Inmaterial de la Humanidad por la UNESCO."], ["Cultura mexicana", "¿Qué bebida tradicional mexicana lleva el nombre de un pueblo de Jalisco?", ["Tequila", "Pulque", "Mezcal", "Tepache"], 0, "El pueblo de Tequila, en Jalisco, le dio nombre."], ["Cultura mexicana", "¿Cuál es el ingrediente principal del guacamole?", ["Aguacate", "Tomate", "Pepino", "Calabaza"], 0, "El aguacate es originario de Mesoamérica."], ["Cultura mexicana", "¿Cuál es la moneda de México?", ["Peso", "Dólar", "Quetzal", "Sol"], 0, "El peso mexicano tiene el símbolo $."], ["Cultura mexicana", "¿Cuáles son los colores de la bandera de México?", ["Verde, blanco y rojo", "Azul, blanco y rojo", "Verde, amarillo y rojo", "Rojo, blanco y negro"], 0, "El escudo nacional va al centro de la franja blanca."], ["Cultura mexicana", "¿Qué se rompe en las posadas navideñas?", ["Piñata", "Cántaro", "Pastel", "Globo"], 0, "La piñata tradicional tiene siete picos."], ["Cultura mexicana", "¿En qué ciudad se celebra el Festival Internacional Cervantino?", ["Guanajuato", "Zacatecas", "Morelia", "Puebla"], 0, "Se celebra cada octubre en Guanajuato."], ["Cultura mexicana", "¿Por qué es famosa la ciudad de León, Guanajuato?", ["Por su industria del calzado", "Por el tequila", "Por la minería de oro", "Por el petróleo"], 0, "León es conocida como la capital del calzado."], ["Cultura mexicana", "¿Qué evento con globos aerostáticos se celebra cada año en León?", ["Festival Internacional del Globo", "Feria del Libro", "Gran Premio de León", "Carnaval de León"], 0, "Se hace en noviembre y llena el cielo de globos."], ["Cultura mexicana", "¿Cuántos colores tiene el arcoíris?", ["7", "5", "6", "8"], 0, "Rojo, naranja, amarillo, verde, azul, añil y violeta."], ["Cultura mexicana", "¿Qué lengua se habla como nativa por más personas en el mundo?", ["Chino mandarín", "Inglés", "Español", "Hindi"], 0, "El mandarín tiene más hablantes nativos; el español es segundo."], ["Tecnología", "¿Qué significa 'PC'?", ["Computadora personal", "Power Cable", "Código público", "Centro de programas"], 0, "PC viene de Personal Computer."], ["Tecnología", "¿Qué significa 'WWW' en una dirección web?", ["World Wide Web", "Wide World Window", "Web World Wire", "Wireless World Web"], 0, "Es la red mundial de páginas web."], ["Tecnología", "¿Cuántos bits hay en un byte?", ["8", "4", "16", "10"], 0, "Un byte son 8 bits."], ["Tecnología", "¿Qué empresa desarrolla el sistema Android?", ["Google", "Apple", "Microsoft", "Nokia"], 0, "Google adquirió Android en 2005."], ["Tecnología", "¿Qué significa 'USB'?", ["Universal Serial Bus", "United System Box", "Ultra Speed Byte", "Universal Source Base"], 0, "Es un estándar para conectar dispositivos."], ["Tecnología", "¿Qué lenguaje se usa para estructurar páginas web?", ["HTML", "Excel", "SQL", "Photoshop"], 0, "HTML significa HyperText Markup Language."], ["Tecnología", "¿Qué dispositivo se usa para mover el cursor en la computadora?", ["Ratón (mouse)", "Monitor", "Bocina", "Impresora"], 0, "El ratón señala y selecciona en pantalla."], ["Lenguaje", "¿Cuántas letras tiene el abecedario español según la RAE?", ["27", "26", "28", "29"], 0, "Desde 2010 la RAE excluye 'ch' y 'll'."], ["Lenguaje", "¿Cuál es un sinónimo de 'feliz'?", ["Contento", "Triste", "Enojado", "Cansado"], 0, "Contento significa feliz o alegre."], ["Lenguaje", "¿Cuál es el plural de 'lápiz'?", ["Lápices", "Lápizes", "Lápiz", "Lápises"], 0, "Las palabras terminadas en z cambian a c: lápices."], ["Lenguaje", "¿Cuál es el antónimo de 'grande'?", ["Pequeño", "Enorme", "Alto", "Ancho"], 0, "Pequeño significa lo contrario de grande."], ["Lenguaje", "¿Qué tipo de palabra es 'rápidamente'?", ["Adverbio", "Sustantivo", "Adjetivo", "Verbo"], 0, "Modifica a un verbo y suele terminar en -mente."], ["Mundo del circo", "¿Cómo se llama el artista que camina sobre una cuerda floja?", ["Equilibrista (funámbulo)", "Mago", "Domador", "Contorsionista"], 0, "El funambulismo es el arte de caminar sobre una cuerda."], ["Mundo del circo", "¿Cómo se llama el arte de lanzar y atrapar objetos al aire?", ["Malabarismo", "Ilusionismo", "Acrobacia", "Ventriloquia"], 0, "Los malabaristas manejan pelotas, aros o clavas."], ["Mundo del circo", "¿Cómo se llama el espacio circular donde actúan los artistas de circo?", ["Pista", "Foso", "Palco", "Cúpula"], 0, "La pista suele medir unos 13 metros de diámetro."], ["Mundo del circo", "¿Quién es considerado el creador del circo moderno en 1768?", ["Philip Astley", "P. T. Barnum", "Charles Chaplin", "Harry Houdini"], 0, "Astley presentó espectáculos ecuestres en Londres."],["Piratas 🏴‍☠️", "¿Cómo se llama la famosa bandera pirata de la calavera y los huesos cruzados?", ["Jolly Roger", "Estandarte Real", "Pabellón Dorado", "Bandera Blanca"], 0, "La Jolly Roger se usaba para intimidar a las tripulaciones de otros barcos."], ["Piratas 🏴‍☠️", "¿Qué región fue famosa por su piratería en los siglos XVII y XVIII?", ["El Caribe", "El Ártico", "El mar Báltico", "El mar de Aral"], 0, "Los barcos cargados de oro y plata de América atraían a piratas al Caribe."], ["Piratas 🏴‍☠️", "¿Qué pirata era conocido como 'Barbanegra'?", ["Edward Teach", "Henry Morgan", "William Kidd", "Jack Rackham"], 0, "Edward Teach aterrorizó la costa de Norteamérica y murió en 1718."], ["Piratas 🏴‍☠️", "¿Qué corsario inglés saqueó Panamá en 1671?", ["Henry Morgan", "Francis Drake", "Barbanegra", "Anne Bonny"], 0, "Morgan atacó Panamá con unos 1,400 hombres."], ["Piratas 🏴‍☠️", "¿Qué es un corsario?", ["Un pirata con permiso oficial de un gobierno", "Un capitán de la marina real", "Un cocinero de barco", "Un cartógrafo"], 0, "Tenía una 'patente de corso' para atacar barcos enemigos."], ["Piratas 🏴‍☠️", "¿La mayoría de los piratas enterraba sus tesoros?", ["No, casi siempre repartían el botín", "Sí, siempre", "Solo en islas desiertas", "Solo los capitanes"], 0, "Los mapas con una X son sobre todo fantasía de novelas."], ["Piratas 🏴‍☠️", "¿Qué ave se asocia con los piratas en la cultura popular?", ["Loro", "Gaviota", "Águila", "Pelícano"], 0, "El loro en el hombro se popularizó con 'La isla del tesoro'."], ["Piratas 🏴‍☠️", "¿Quién escribió 'La isla del tesoro'?", ["Robert Louis Stevenson", "Julio Verne", "Daniel Defoe", "Mark Twain"], 0, "Se publicó como libro en 1883."], ["Piratas 🏴‍☠️", "¿Quién escribió 'Peter Pan', donde aparece el Capitán Garfio?", ["J. M. Barrie", "Lewis Carroll", "Roald Dahl", "C. S. Lewis"], 0, "Barrie estrenó la obra de teatro en 1904."], ["Piratas 🏴‍☠️", "¿Los piratas reales hacían caminar a sus prisioneros por la tabla?", ["Casi nunca; es un mito de novelas y películas", "Sí, era su castigo favorito", "Solo a los capitanes", "Sí, con cada prisionero"], 0, "Casi no hay registros históricos de que fuera habitual."], ["Piratas 🏴‍☠️", "¿Cómo se llama el lado derecho de un barco?", ["Estribor", "Babor", "Proa", "Popa"], 0, "Babor es el lado izquierdo, mirando hacia la proa."], ["Piratas 🏴‍☠️", "¿Cómo se llama el puesto alto del mástil desde donde se vigilaba el mar?", ["Nido de cuervo", "Bodega", "Sentina", "Camarote"], 0, "Desde ahí el vigía avisaba de tierra o de otros barcos."], ["Piratas 🏴‍☠️", "¿Qué enfermedad por falta de vitamina C afectaba a los marineros?", ["Escorbuto", "Gripe", "Sarampión", "Varicela"], 0, "Se prevenía con frutas cítricas, que faltaban en largos viajes."], ["Piratas 🏴‍☠️", "¿Cómo se llamaba la famosa moneda de plata española buscada por piratas?", ["Pieza de a ocho", "Doblón de cobre", "Peso de papel", "Florín"], 0, "Se acuñaba en cecas como la Ciudad de México y Potosí."], ["Piratas 🏴‍☠️", "¿Qué ciudad amurallada de México se fortificó por los ataques piratas?", ["Campeche", "Guanajuato", "Puebla", "Morelia"], 0, "Campeche construyó sus murallas en el siglo XVII."], ["Piratas 🏴‍☠️", "¿Qué pirata mujer navegó junto a Mary Read en el siglo XVIII?", ["Anne Bonny", "Ching Shih", "Grace O'Malley", "Jacquotte Delahaye"], 0, "Ambas sirvieron en la tripulación de 'Calico Jack'."], ["Piratas 🏴‍☠️", "¿Quién dirigió una enorme flota pirata china a inicios del siglo XIX?", ["Ching Shih", "Anne Bonny", "Mary Read", "Grace O'Malley"], 0, "Ching Shih comandó cientos de barcos y miles de piratas."], ["Piratas 🏴‍☠️", "¿Cómo se llamaba el barco insignia de Barbanegra?", ["Queen Anne's Revenge", "Black Pearl", "Jolly Roger", "Santa María"], 0, "Significa 'La venganza de la reina Ana'."], ["Piratas 🏴‍☠️", "¿Qué instrumento señala el norte para orientarse en el mar?", ["Brújula", "Reloj de arena", "Catalejo", "Ancla"], 0, "La brújula magnética es clave para navegar."], ["Piratas 🏴‍☠️", "¿Qué barco usaba España para transportar oro y plata de América?", ["Galeón", "Canoa", "Trirreme", "Submarino"], 0, "Los galeones eran grandes y fuertemente armados."], ["Piratas 🏴‍☠️", "¿Qué marino inglés fue nombrado caballero por Isabel I tras sus ataques a barcos españoles?", ["Francis Drake", "Barbanegra", "William Kidd", "Henry Every"], 0, "Drake fue armado caballero en 1581."], ["Piratas 🏴‍☠️", "¿Cómo se llama el pirata protagonista de 'Piratas del Caribe'?", ["Jack Sparrow", "Will Turner", "Hector Barbossa", "Davy Jones"], 0, "El Capitán Jack Sparrow capitanea el Perla Negra."], ["Piratas 🏴‍☠️", "¿Cómo se llama el protagonista del anime 'One Piece'?", ["Monkey D. Luffy", "Roronoa Zoro", "Sanji", "Naruto"], 0, "Luffy sueña con ser el Rey de los Piratas."], ["Piratas 🏴‍☠️", "¿Qué significa el grito '¡Al abordaje!'?", ["Atacar subiendo a otro barco", "Levar el ancla", "Izar las velas", "Comer en cubierta"], 0, "Los piratas abordaban el barco enemigo con ganchos y cuerdas."], ["Piratas 🏴‍☠️", "¿Qué es un grumete?", ["Un joven marinero aprendiz", "El capitán", "El cocinero", "El timonel"], 0, "Era el escalón más bajo de la tripulación."], ["Piratas 🏴‍☠️", "¿Qué bebida se asocia con marineros y piratas?", ["Ron", "Tequila", "Café", "Sidra"], 0, "El ron se popularizó en el Caribe en el siglo XVII."], ["Piratas 🏴‍☠️", "¿Cómo se llama el mapa que indica dónde está un tesoro, en las historias?", ["Mapa del tesoro", "Atlas escolar", "Plano de ciudad", "Carta astral"], 0, "En las historias suele marcarse con una X."]];
+const good=["¡Vaya! Hasta yo me sorprendí 🤡","¡Correcto! ¿Seguro que no trajiste acordeón?","¡Aplausos! Mi abuela payasa estaría orgullosa.","¡Eso! Eres más listo que mi globo.","¡Bien! El mago quiere tu truco."];
+const bad=["¡Ay no! Eso fue más raro que un payaso serio.","Incorrecto… pero valoro tu valentía 🎈","Mi pastel de crema contestó mejor.","¡Casi! Bueno, no. Pero con cariño.","Ese error merece redoble de tambores… triste."];
+const wait=["Piénsalo, no te cobro por segundo… todavía.","Tic tac, mi globo se está desinflando.","Tranquilo, el león no muerde… mucho.","Elige sabiamente, o con suerte, da igual."];
+const actors=["🤹","🐘","🦁","🎠","🤸","🎩","🐒","🎈","🧑‍🎤","🐴","🎪","🤡"];
+let AC,qs,i,score,log;
+function pickSet(){let seen=[];try{seen=JSON.parse(localStorage.getItem('feriaSeen')||'[]')}catch(e){}
+ let pool=Q.filter(q=>!seen.includes(q[1]));if(pool.length<10){seen=[];pool=Q.slice()}
+ const set=shuf(pool).slice(0,10);seen=seen.concat(set.map(q=>q[1]));try{localStorage.setItem('feriaSeen',JSON.stringify(seen))}catch(e){}return set}
+
+const TIME=15;let tLeft=TIME,tInt=null,musicOn=true,mTimer=null,curG=null,lastTick=99;
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function mtone(f,t,d,v,dest){[[1,v],[2,v*.35],[4,v*.12]].forEach(([k,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*k;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d/k**.3);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.05)})}
+function musicLoop(){if(!musicOn||!AC)return;const g=AC.createGain();g.gain.value=.95;g.connect(OUT());curG=g;
+ const mel=[[76,1],[76,1],[79,1],[84,2],[79,1],[81,1],[81,1],[77,1],[76,3],[74,1],[74,1],[77,1],[83,2],[77,1],[79,1],[76,1],[74,1],[72,3]];
+ const ch=[[48,[60,64,67]],[48,[60,64,67]],[41,[57,60,65]],[48,[60,64,67]],[43,[59,62,67]],[43,[59,62,67]],[43,[59,62,67]],[48,[60,64,67]]];
+ const B=.36,t0=AC.currentTime+.05;let b=0;
+ mel.forEach(([m,l])=>{mtone(mf(m),t0+b*B,l*B*1.6,.32,g);b+=l});
+ ch.forEach(([r,c],n)=>{mtone(mf(r+12),t0+n*3*B,.5,.28,g);[1,2].forEach(k=>c.forEach(x=>mtone(mf(x),t0+(n*3+k)*B,.28,.12,g)))});
+ mTimer=setTimeout(musicLoop,24*B*1000-60)}
+function stopMusic(){clearTimeout(mTimer);if(curG&&AC){curG.gain.setTargetAtTime(0,AC.currentTime,.08)}}
+function startMusic(){stopMusic();if(musicOn)setTimeout(musicLoop,120)}
+function toggleMusic(){musicOn=!musicOn;$('mute').textContent=musicOn?'🎵':'🔇';if(!AC)return;if(musicOn&&!$('game').classList.contains('hide'))startMusic();else stopMusic()}
+function noise(t,d,f,v,type='bandpass'){const n=AC.sampleRate*d,buf=AC.createBuffer(1,n,AC.sampleRate),a=buf.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1;
+ const s=AC.createBufferSource();s.buffer=buf;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(OUT());s.start(t)}
+function sfxClick(){const t=AC.currentTime;const o=tone(900,t,.08,'square',.1);o.frequency.exponentialRampToValueAtTime(1500,t+.06)}
+function sfxTick(urg){const t=AC.currentTime;tone(urg?1400:900,t,.05,'triangle',urg?.25:.12)}
+function sfxWhoosh(){const t=AC.currentTime;noise(t,.3,1200,.15)}
+function sfxPop(){const t=AC.currentTime;noise(t,.25,3000,.8,'highpass');const o=tone(160,t,.3,'sine',.6);o.frequency.exponentialRampToValueAtTime(40,t+.25)}
+function sfxDrum(){const t=AC.currentTime;for(let k=0;k<14;k++){noise(t+k*.07,.08,400,.25,'lowpass')}noise(t+1.05,.4,6000,.35,'highpass')}
+function startTimer(){window._hu=0;clearInterval(tInt);tLeft=TIME;lastTick=99;const bl=$('balloon');bl.className='';bl.textContent='🎈';upd();
+ tInt=setInterval(()=>{tLeft-=.2;upd();const s=Math.ceil(tLeft);if(tLeft<=5&&s!==lastTick&&tLeft>0){lastTick=s;sfxTick(true)}else if(tLeft>5&&s!==lastTick&&s%5==0){lastTick=s;sfxTick(false)}
+ if(tLeft<=0){clearInterval(tInt);timeout()}},200)}
+function upd(){const p=1-Math.max(tLeft,0)/TIME,bl=$('balloon');bl.style.fontSize=(28+44*p)+'px';bl.style.filter=`hue-rotate(${-p*40}deg) saturate(${1+p*2})`;
+ $('tnum').textContent=Math.max(0,Math.ceil(tLeft));$('tnum').classList.toggle('low',tLeft<=5);if(tLeft<=5&&tLeft>0)bl.classList.add('wob');if(tLeft<=8&&!window._hu&&tLeft>0){window._hu=1;say(rnd(hurry))}}
+function timeout(){const q=qs[i];const bs=[...document.querySelectorAll('.opt')];bs.forEach(b=>b.disabled=true);q.opts.forEach((p,k)=>{if(p.c)bs[k].classList.add('ok')});
+ const bl=$('balloon');bl.className='pop';bl.textContent='💥';bl.style.fontSize='64px';sfxPop();buzz();
+ say(rnd(touts),'bad');
+ log.push({q:q.q,ok:false,mine:'Sin respuesta (tiempo agotado)',right:q.opts.find(p=>p.c).t,exp:q.exp});actor();
+ $('next').textContent=i==qs.length-1?'Ver resultados 🎭':'Siguiente ➜';$('next').classList.remove('hide')}
+
+const $=id=>document.getElementById(id);
+const _last=new Map();const rnd=a=>{const mp=(typeof moodPick==='function')?moodPick(a):null;if(mp)return mp;let k;do{k=Math.floor(Math.random()*a.length)}while(a.length>1&&_last.get(a)===k);_last.set(a,k);return a[k]};
+const shuf=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function tone(f,t,d,type='sine',v=.2,s=0){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(OUT());o.start(t);o.stop(t+d);return o}
+function fanfare(){const t=AC.currentTime;[[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.62]].forEach(([f,d],n)=>tone(f,t+d,n==5?.6:.18,'square',.15));
+ [262,330,392].forEach(f=>tone(f,t+.62,.6,'triangle',.15))}
+function buzz(){const t=AC.currentTime;const o=tone(1900,t,.7,'sawtooth',.18);o.frequency.exponentialRampToValueAtTime(380,t+.35);o.frequency.exponentialRampToValueAtTime(2400,t+.65);
+ const o2=tone(333,t,.7,'square',.12);o2.frequency.linearRampToValueAtTime(1100,t+.6);const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=45;lg.gain.value=300;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+.7)}
+function say(m,mood){$('say').textContent=m;const c=$('clownsvg');c.classList.remove('bob','hop');void c.offsetWidth;c.classList.add(mood==='win'?'hop':'bob');
+ $('mouth').setAttribute('d',mood==='bad'?'M46 99 Q60 88 76 99':'M46 91 Q60 101 76 88')}
+function actor(){if(Math.random()<.45){parade();return}const a=document.createElement('div');a.className='actor';a.textContent=rnd(actors);a.style.animationDuration=(4+Math.random()*4)+'s';
+ if(Math.random()<.5){a.style.animationDirection='reverse'}$('cast').appendChild(a);setTimeout(()=>a.remove(),9000)}
+function confetti(n=40){n=Math.min(n,28);for(let k=0;k<n;k++){const c=document.createElement('div');c.className='conf';c.textContent=rnd(['🎉','🎊','⭐','🎈','✨']);c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5000)}}
+function startQuiz(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});AC.resume();startMusic()}catch(e){AC=null}
+ qs=pickSet().map(q=>{const opts=q[2].map((t,n)=>({t,c:n===q[3]}));return{cat:q[0],q:q[1],opts:shuf(opts),exp:q[4]}});
+ i=0;score=0;log=[];$('intro').classList.add('hide');document.body.classList.add('playing');window._noMusic=false;$('end').classList.add('hide');$('game').classList.remove('hide');
+ fanfare();confetti(20);show()}
+function show(){const q=qs[i];$('count').textContent=`Pregunta ${i+1} de ${qs.length} · Puntos: ${score}`;$('bar').firstElementChild.style.width=(i/qs.length*100)+'%';
+ $('cat').textContent='🎟️ '+q.cat;$('q').textContent=q.q;$('next').classList.add('hide');const o=$('opts');o.innerHTML='';
+ q.opts.forEach((p,n)=>{const b=document.createElement('button');b.className='opt';b.textContent=p.t;b.onclick=()=>pick(n);o.appendChild(b)});
+ say(i==0?rnd(startLines):rnd(wait));if(i%2==1||Math.random()<.4)actor();startTimer()}
+function pick(n){clearInterval(tInt);sfxClick();const q=qs[i];const bs=[...document.querySelectorAll('.opt')];bs.forEach(b=>b.disabled=true);
+ const ok=q.opts[n].c;q.opts.forEach((p,k)=>{if(p.c)bs[k].classList.add('ok')});
+ if(ok){score++;fanfare();confetti(25);say(rnd(good),'win')}else{bs[n].classList.add('bad');buzz();say(rnd(bad),'bad')}
+ log.push({q:q.q,ok,mine:q.opts[n].t,right:q.opts.find(p=>p.c).t,exp:q.exp});actor();
+ $('next').textContent=i==qs.length-1?'Ver resultados 🎭':'Siguiente ➜';$('next').classList.remove('hide')}
+function next(){sfxWhoosh();i++;i>=qs.length?finish():show()}
+function finish(){document.body.classList.remove('playing');window._noMusic=true;clearInterval(tInt);stopMusic();sfxDrum();$('game').classList.add('hide');const e=$('end');e.classList.remove('hide');$('bar').firstElementChild.style.width='100%';
+ const msg=endMsg(score);
+ say(msg,score>=6?'win':'bad');
+ e.innerHTML=`<h2>Resultado: ${score} / ${qs.length}</h2>${endArt()}<p>${msg}</p><h3>📖 Repaso rápido</h3>`+
+ log.map((l,n)=>`<div class="exp"><b class="${l.ok?'g':'r'}">${l.ok?'✔':'✘'} ${n+1}. ${l.q}</b><br>Respuesta: <b>${l.right}</b>${l.ok?'':` (tú: ${l.mine})`}<br><i>${l.exp}</i></div>`).join('')+
+ `<button class="big" onclick="startQuiz()">🔁 Otra ronda (preguntas nuevas)</button> <button class="big" onclick="bye()">👋 Despedirme</button>`;
+ if(score>=6){fanfare();confetti(score===qs.length?80:30)}else buzz();for(let k=0;k<4;k++)setTimeout(actor,k*500)}
+function bye(){window._noMusic=true;stopMusic();$('end').innerHTML=`<h2>¡Hasta pronto, gracias por visitar la feria!</h2><div style="font-size:4rem">🤡👋🎪</div><p>Sigue aprendiendo: el mejor truco de magia es la curiosidad.</p><button class="big" onclick="startQuiz()">🎟️ Volver a entrar</button>`;
+ say("¡Adiós, adiós! No olviden tirar sus globos en la basura 🎈",'win');confetti(80);actors.forEach((a,k)=>setTimeout(actor,k*300));
+ if(AC&&musicOn){const t=AC.currentTime;[784,659,523,392].forEach((f,n)=>tone(f,t+n*.2,.3,'triangle',.18))}}
+
+
+good.push("¡Arrr! Acertaste… hasta un reloj descompuesto da bien la hora dos veces al día.","Correcto, grumete. Anota: hoy no te lanzamos al mar.","¡Por mil sirenas! Alguien estudió… o tuvo suerte con el viento.","Bien hecho. Te ganaste un doblón… de chocolate.","Si sigues así te nombro segundo de a bordo… del bote inflable.","Correcto. Mi loro ya te anotó en su lista de 'menos torpes'.","Esa respuesta vale una pieza de a ocho. Una. No te emociones.","¡Acertaste! El kraken está decepcionado: no hubo drama.","Hasta mi pata de palo aplaudió… bueno, hizo 'toc'.","Eso fue digno de capitán. De un capitán chiquito, pero capitán.","¡Bravo! Con ese cerebro hasta lees el mapa del tesoro al derecho.");
+bad.push("¡Naufragaste, grumete! Y sin siquiera tormenta.","Incorrecto. Tu cerebro navega sin brújula, sin mapa y sin remos.","¡Por las barbas de Neptuno! Mi loro lo haría mejor… y solo dice 'galleta'.","Esa respuesta se hundió más rápido que mi presupuesto para ron.","Casi… si 'casi' fuera una isla muy, muy lejana.","Arrr, te mando a fregar cubierta con un cepillo de dientes.","Qué valiente: fallaste con una seguridad admirable.","Eso no es una respuesta, es una invitación a la tabla.","Hasta el cangrejo de la bodega sabía esa. Y es cangrejo.","Mala suerte, marinero de agua dulce.","Perdí una pierna… tú perdiste un punto. Yo gano en dramatismo.","Tranquilo, el mar perdona. Yo no, pero el mar sí.");
+wait.push("Piénsalo bien… o tira una moneda, como el capitán anterior. Ya no está.","Tic tac, grumete: el globo no tiene tu paciencia.","No te presiono, pero el cocodrilo ya afiló los dientes.","¿Dudas? Normal. Yo dudé una vez y perdí la pierna.","Si te sirve, mi loro dice que es la B. También dijo que la luna era queso.","Respira, marinero. He visto peores naufragios… el tuyo de ayer, por ejemplo.","El tiempo es oro, y estás gastando mi oro.");
+const hurry=["¡Apúrate! El globo parece mi barco: a punto de reventar.","¡Se agota el tiempo, grumete! ¡Elige o a la tabla!","Arrr, hasta una tortuga ya habría contestado.","¡El globo suda! Tú también deberías."];
+const touts=["¡PUM! Tu tiempo naufragó junto con tu decisión 🎈💥","El globo explotó. Igual que mi paciencia, grumete.","Mientras pensabas, mi barco envejeció dos años.","Se acabó el tiempo… ¿Pensaste tan fuerte que se te frieron las neuronas?","¡Booom! Y yo que creí que eras rápido… como mi pata de palo."];
+const startLines=["¡Arrr, bienvenido a bordo! Soy el Razulillo. Si naufragas, yo me río primero.","¡Ahoy, grumete! Te reto a pasar la feria sin hundir el barco. Apuesto un doblón a que no.","¡Pasen y vean! El que falle friega cubierta… y yo miro."];
+const quips=["¡Arrr, permiso!","Cuidado con mi pierna, ¡es de madera fina!","¡Toc, toc! ¿Quién es? ¡El pirata!","Camino lento, pero con estilo.","¿Alguien vio mi otra pierna?","¡Abran paso al capitán!","El circo está lleno de payasos… y yo soy el jefe."];
+const endMsgs={hi:["¡Arrr! ¡Eres el terror de los siete mares! Capitán honorario de la feria 👑","¡Por mil sirenas! ¿Seguro que no le preguntaste al loro?"],mid:["¡Buen viaje, marinero! Navegas bien, aunque aún te falta barba.","Nada mal. Te nombro contramaestre… del bote de remos."],low:["Sobreviviste… aunque tu barco hace agua por todos lados.","Con ese puntaje te dejo cuidar al loro. Con supervisión."],zero:["¡Naufragio total! Hasta el kraken sintió pena por ti.","Tranquilo: todo gran pirata empezó fallando… con la pata de palo mal puesta."]};
+function endMsg(s){return rnd(s>=9?endMsgs.hi:s>=6?endMsgs.mid:s>=3?endMsgs.low:endMsgs.zero)}
+const PIRATE=`<svg class="pp" viewBox="0 0 60 92"><path d="M8 22 Q30 -4 52 22 Q30 14 8 22Z" fill="#2f4f45" stroke="#d4a017"/><path d="M13 22 Q30 15 47 22 L47 27 Q30 21 13 27Z" fill="#c1272d"/><path d="M13 23 L3 20 L7 30 L14 27Z" fill="#c1272d"/><circle cx="30" cy="34" r="12" fill="#c98f66"/><circle cx="25" cy="32" r="2" fill="#222"/><circle cx="35" cy="32" r="2" fill="#222"/><circle cx="30" cy="37" r="3.5" fill="#e11"/><path d="M24 42 Q30 52 36 42 Q30 45 24 42Z" fill="#241a20"/><path d="M14 48 L46 48 L50 74 L10 74Z" fill="#2f5a4a" stroke="#d4a017"/><path d="M24 48 L30 74 L36 48Z" fill="#c1272d"/><path d="M22 46 L30 56 L38 46Z" fill="#fff"/><rect x="36" y="74" width="8" height="12" fill="#3a2a2a"/><rect x="33" y="85" width="15" height="5" rx="2" fill="#222"/><rect x="16" y="74" width="5" height="16" fill="#8b5a2b" stroke="#5a3a1a"/></svg>`;
+function sfxThump(){const t=AC.currentTime;const o=tone(190,t,.12,'triangle',.25);o.frequency.exponentialRampToValueAtTime(70,t+.1)}
+function parade(){const cast=$('cast');const d=document.createElement('div');d.className='parade';const dur=8+Math.random()*3;d.style.animationDuration=dur+'s';
+ const pool=["🤹","🐘","🦁","🤡","🎩","🐒","🐴","🤸"];const n=2+Math.floor(Math.random()*2);const items=[];for(let k=0;k<n;k++)items.push('<span class="pc" style="animation-delay:'+(k*.2)+'s">'+rnd(pool)+'</span>');
+ items.splice(Math.floor(Math.random()*(n+1)),0,'<span class="pwrap"><span class="pbub">'+rnd(quips)+'</span>'+PIRATE+'</span>');
+ d.innerHTML=items.join('');cast.appendChild(d);let c=0;const iv=setInterval(()=>{sfxThump();if(++c>dur/.65-1)clearInterval(iv)},650);setTimeout(()=>{d.remove();clearInterval(iv)},(dur+1)*1000)}
+['sfxThump'].forEach(n=>{const f=window[n];window[n]=function(...a){try{return f.apply(this,a)}catch(e){}}});
+
+const chestSVG=`<svg viewBox="0 0 160 120"><ellipse cx="80" cy="112" rx="60" ry="6" fill="rgba(0,0,0,.35)"/><path d="M32 62 L38 22 Q80 4 122 22 L128 62 Z" fill="#a0682c" stroke="#4a2c10" stroke-width="3"/><rect x="30" y="62" width="100" height="48" rx="6" fill="#8b5a2b" stroke="#4a2c10" stroke-width="3"/><ellipse cx="80" cy="62" rx="48" ry="9" fill="#ffd23f"/><circle cx="55" cy="58" r="7" fill="#ffc400" stroke="#b8860b"/><circle cx="80" cy="54" r="8" fill="#ffd23f" stroke="#b8860b"/><circle cx="104" cy="58" r="7" fill="#ffc400" stroke="#b8860b"/><polygon points="68,56 74,48 80,56 74,60" fill="#00f0ff"/><polygon points="88,57 94,49 100,57 94,61" fill="#ff2bd6"/><rect x="30" y="78" width="100" height="7" fill="#d4a017"/><rect x="72" y="74" width="16" height="20" rx="3" fill="#ffd23f" stroke="#b8860b" stroke-width="2"/><circle cx="80" cy="83" r="3" fill="#4a2c10"/><text class="twk" x="14" y="30" font-size="18">✨</text><text class="twk" x="132" y="24" font-size="16">✨</text><text class="twk" x="76" y="16" font-size="14">⭐</text></svg>`,plankSVG=`<svg viewBox="0 0 200 120"><rect y="78" width="200" height="42" fill="#1e6fd9"/><path d="M0 80 Q15 72 30 80 T60 80 T90 80 T120 80 T150 80 T180 80 T210 80" stroke="#8fd0ff" stroke-width="3" fill="none"/><rect x="0" y="34" width="46" height="46" fill="#6b3f1a" stroke="#3a2210" stroke-width="2"/><g class="wob2"><rect x="40" y="44" width="130" height="9" rx="2" fill="#b07a3a" stroke="#5a3a1a" stroke-width="2"/><text x="140" y="40" font-size="24">😱</text></g><g class="fin"><text x="60" y="108" font-size="26">🦈</text></g></svg>`;
+const chestLines=["¡Arrr! ¡El cofre es todo tuyo, capitán! Sin trampa… creo.","¡Diez de diez! Hasta el kraken te aplaude con sus ocho brazos.","¡Pleno! Esto sí es botín de leyenda."];
+const plankLines=["{m}… ¡a la tablita, grumete! Camina, camina, que el tiburón tiene hambre.","Con {m}, caminarás por la tablita. No te empujo: tú solo te lanzas.","{m} y la tablita ya te espera. El tiburón trae servilleta.","Por {m}, ¡a caminar la tablita! Despídete del loro.","¡{m}! Ya afilé la tabla. Vas a caminar la tablita con estilo."];
+function sfxChest(){try{if(!AC||!musicOn)return;const t=AC.currentTime+.15;
+ const c=tone(110,t,.55,'sawtooth',.12);c.frequency.exponentialRampToValueAtTime(330,t+.5);
+ noise(t,.5,700,.12);
+ [1047,1319,1568,2093,2637,3136].forEach((f,k)=>{tone(f,t+.55+k*.07,.5,'sine',.14);tone(f*2,t+.55+k*.07,.25,'triangle',.05)});
+ for(let k=0;k<9;k++){const ft=t+1+Math.random()*1.1;tone(2400+Math.random()*1600,ft,.12,'square',.05);tone(3300+Math.random()*900,ft+.03,.1,'sine',.07)}
+ const th=t+.52;tone(90,th,.25,'sine',.35)}catch(e){}}
+function endArt(){const m=qs.length-score;if(m===0){sfxChest();setTimeout(()=>say(rnd(chestLines),'win'),50);return '<div class="endart">'+chestSVG+'</div>'}
+ const mt=m===1?'1 fallo':m+' fallos';setTimeout(()=>say(rnd(plankLines).replace('{m}',mt),'bad'),50);return '<div class="endart">'+plankSVG+'</div>'}
+const cheer=["¡Ánimo, tú puedes! Yo creo en ti.","¡Vas muy bien, marinero!","Respira, que esta la tienes.","¡Esa mente brilla como doblón nuevo!"];
+const swing=["…Bueno, no tanto. Mejor apúrate.","Era broma, sigues igual de perdido.","Ay, qué ternura. Qué ingenua soy… digo, soy.","Aunque viéndote bien… mejor no prometo nada."];
+const twistGood=["…aunque seguro fue pura suerte.","Ya, ya, no te creas el rey del océano.","Anotado. Mañana ya lo habrás olvidado.","Y yo que apostaba a que fallabas."];
+const twistBad=["¡Pero ánimo! Hasta los mejores piratas se hunden.","No te agüites, grumete, el próximo sí cae.","Tranquilo, de los errores se aprende… yo aprendí a reírme.","Mejor suerte la próxima, ¿sí? Te lo digo con cariño."];
+good.push("¡Eso! Hasta mi sombrero se levantó solo.","Correcto. No quiero decir que me sorprendiste… pero me sorprendiste.","¡Bien! Mi mamá payasa estaría orgullosa.");
+bad.push("Ay, no. Eso dolió hasta en mi pata de palo.","Incorrecto. Pero fallaste con mucho estilo, eso cuenta… un poquito.","Uy. Hasta el pastel de crema se escondió.");
+(function(){const _p=window.pick;window.pick=function(n){_p(n);const ok=log[log.length-1].ok,qi=i;if(Math.random()<.45)setTimeout(()=>{if(i===qi)say(rnd(ok?twistGood:twistBad),ok?'bad':'win')},2200)};
+ const _s=window.show;window.show=function(){_s();if(i>0&&Math.random()<.5){const qi=i;const free=()=>i===qi&&$('next').classList.contains('hide');setTimeout(()=>{if(free())say(rnd(cheer),'win')},3500);setTimeout(()=>{if(free())say(rnd(swing),'bad')},6500)}}})();
+function initAudio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'})}catch(e){AC=null}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}}
+function stopMusic(){window._mp=false;clearTimeout(mTimer);try{if(curG&&AC)curG.gain.setTargetAtTime(0,AC.currentTime,.08)}catch(e){}}
+function startMusic(){stopMusic();if(musicOn&&AC&&!window._noMusic){window._mp=true;setTimeout(musicLoop,120)}}
+function toggleMusic(){musicOn=!musicOn;$('mute').textContent=musicOn?'🎵':'🔇';if(musicOn){initAudio();startMusic()}else stopMusic()}
+function firstGesture(e){if(e.target&&e.target.closest&&e.target.closest('#mute'))return;initAudio();if(AC&&musicOn&&!window._noMusic&&!window._mp)startMusic();const hn=$('hint');if(hn&&AC)hn.style.display='none'}
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,firstGesture,{passive:true}));
+
+function OUT(){if(!AC._o){const c=AC.createDynamicsCompressor();c.connect(AC.destination);AC._o=c}return AC._o}
+let _nb=null,gs=[];
+function noise(t,d,f,v,type='bandpass'){if(!_nb){const n=AC.sampleRate*2;_nb=AC.createBuffer(1,n,AC.sampleRate);const a=_nb.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1}
+ const s=AC.createBufferSource();s.buffer=_nb;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(g).connect(OUT());s.start(t,Math.random(),d)}
+function mtone(f,t,d,v,dest){[[1,v],[2,v*.3]].forEach(([k,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.05)})}
+function ptone(f,t,d,v,dest){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.05)}
+function musicLoop(t0){if(!musicOn||!AC||!window._mp)return;const now=AC.currentTime;if(typeof t0!=='number'||t0<now)t0=now+.08;
+ const g=AC.createGain();g.gain.value=.9;g.connect(OUT());gs.push(g);if(gs.length>3)gs.shift();curG=g;
+ const mel=[[76,1],[76,1],[79,1],[84,2],[79,1],[81,1],[81,1],[77,1],[76,3],[74,1],[74,1],[77,1],[83,2],[77,1],[79,1],[76,1],[74,1],[72,3]];
+ const ch=[[48,[60,64,67]],[48,[60,64,67]],[41,[57,60,65]],[48,[60,64,67]],[43,[59,62,67]],[43,[59,62,67]],[43,[59,62,67]],[48,[60,64,67]]];
+ const B=.36;let b=0;mel.forEach(([m,l])=>{mtone(mf(m),t0+b*B,l*B*1.6,.3,g);b+=l});
+ ch.forEach(([r,c],n)=>{mtone(mf(r+12),t0+n*3*B,.5,.26,g);[1,2].forEach(k=>c.forEach(x=>ptone(mf(x),t0+(n*3+k)*B,.28,.1,g)))});
+ const end=t0+24*B;mTimer=setTimeout(()=>musicLoop(end),Math.max(50,(end-AC.currentTime-1.2)*1000))}
+function stopMusic(){window._mp=false;clearTimeout(mTimer);try{gs.forEach(g=>g.gain.setTargetAtTime(0,AC.currentTime,.08));gs=[]}catch(e){}}
+function upd(){const p=1-Math.max(tLeft,0)/TIME,bl=$('balloon');bl.style.transform='scale('+(1+p*1.1).toFixed(2)+')';const s=Math.max(0,Math.ceil(tLeft));const tn=$('tnum');if(tn.textContent!=s)tn.textContent=s;tn.classList.toggle('low',tLeft<=5);if(tLeft<=5&&tLeft>0)bl.classList.add('wob');if(tLeft<=8&&!window._hu&&tLeft>0){window._hu=1;say(rnd(hurry))}}
+function flash(c){const d=document.createElement('div');d.className='flash';d.style.background=c;$('fx').appendChild(d);setTimeout(()=>d.remove(),700)}
+function burst(x,y,em,n){n=n||12;for(let k=0;k<n;k++){const e=document.createElement('div');e.className='pt';e.textContent=rnd(em);e.style.left=x+'px';e.style.top=y+'px';const a=Math.random()*6.28,r=60+Math.random()*110;e.style.setProperty('--dx',Math.cos(a)*r+'px');e.style.setProperty('--dy',Math.sin(a)*r+'px');e.style.setProperty('--r',(Math.random()*720-360)+'deg');$('fx').appendChild(e);setTimeout(()=>e.remove(),1000)}}
+function banner(t){const b=document.createElement('div');b.className='ban';b.textContent=t;$('fx').appendChild(b);setTimeout(()=>b.remove(),1900)}
+function shake(){const a=$('app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}
+function sfxFw(){try{if(!AC||!musicOn)return;const t=AC.currentTime;noise(t,.15,2500,.3,'highpass');tone(900+Math.random()*600,t,.25,'sine',.1)}catch(e){}}
+function sfxStreak(){try{if(!AC||!musicOn)return;const t=AC.currentTime;[523,659,784,1047,1319].forEach((f,k)=>tone(f,t+k*.07,.2,'square',.1))}catch(e){}}
+function sfxCannon(){try{if(!AC||!musicOn)return;const t=AC.currentTime;noise(t,.5,300,.7,'lowpass');const o=tone(120,t,.4,'sine',.5);o.frequency.exponentialRampToValueAtTime(40,t+.35)}catch(e){}}
+function fireworks(n){n=n||4;for(let k=0;k<n;k++)setTimeout(()=>{burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.45),['✨','🎆','🎇','⭐','💫'],10);sfxFw()},k*350)}
+(function(){const _p=window.pick;window.pick=function(n){const btn=document.querySelectorAll('.opt')[n];_p(n);const L=log[log.length-1];if(!L)return;
+ const r=btn&&btn.getBoundingClientRect?btn.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};const x=r.left+r.width/2,y=r.top+r.height/2;
+ let s=0;for(let k=log.length-1;k>=0&&log[k].ok;k--)s++;let w=0;for(let k=log.length-1;k>=0&&!log[k].ok;k--)w++;
+ if(L.ok){flash('rgba(57,255,20,.35)');burst(x,y,['⭐','✨','🪙','🎉'],12)}else{flash('rgba(255,23,68,.4)');shake();burst(x,y,['💀','💥','⚓','🫧'],10)}
+ if(L.ok&&s===3){banner('🔥 ¡RACHA x3! 🔥');sfxStreak()}else if(L.ok&&s===5){banner('🌟 ¡RACHA x5! 🌟');sfxStreak();fireworks(4)}else if(L.ok&&s>=7){banner('👑 ¡IMPARABLE! 👑');sfxStreak();fireworks(6)}
+ else if(!L.ok&&w===3){banner('🌊 ¡Haciendo agua! 🌊');shake()}else if(i===4){banner('⚓ ¡Mitad del viaje! ⚓');sfxCannon();burst(innerWidth/2,innerHeight*.6,['💥','🔥','💨'],14)}};
+ const _t=window.timeout;window.timeout=function(){_t();flash('rgba(255,145,0,.45)');shake();const b=$('balloon').getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,['🎈','💥','✨','💨'],14)};
+ const _f=window.finish;window.finish=function(){_f();const m=qs.length-score;setTimeout(()=>{if(m===0){banner('🏆 ¡TESORO ENCONTRADO! 🏆');fireworks(6)}else if(score>=6){banner('⚓ ¡Llegaste a puerto! ⚓');fireworks(2)}else{banner('🦈 ¡A LA TABLITA! 🦈');shake();flash('rgba(255,23,68,.35)')}},300)}})();
+good.push("¡Acertaste! Mi loro quiere tu autógrafo… y tus galletas.","Correcto. Hoy el mar está de tu lado… no te lo tomes personal.","Vaya, vaya… el grumete tiene dos neuronas y usó las dos.","¡Bien! Te mereces un aplauso… date uno tú, yo estoy ocupado.","Esa estuvo buena. Pero no te creas Barbanegra.","¡Arrr! Correcto. Me quitas el negocio de burlarme.","Correcto, grumete. Te guardo un lugar en el barco… abajo, con las ratas.","¡Excelente! Hasta el cocinero dejó de llorar un segundo.","Muy bien. Sigue así y quizá te dejo tocar el timón. Quizá.","¡Bingo! Yo había apostado a que fallabas. Perdí cinco doblones.","Correcto. Tu cerebro sí trae brújula incluida.","Impresionante. Casi parece que sabías la respuesta.");
+bad.push("¡Fallaste! Hasta una ostra con dos neuronas contestaba mejor.","Mal, mal, mal… ¡y yo que te quería de contramaestre!","¡Por el ancla de mi abuelo! ¿Eso fue una respuesta o un estornudo?","Incorrecto. Me dolió en el alma… bueno, en la pata de palo.","Navegas tan bien como una puerta en alta mar.","Qué lástima. Te iba a dar un tesoro, pero lo cambié por un sándwich.","¡Fallo épico! Lo comentaré con las sirenas.","Esa respuesta merece un entierro… sin tesoro.","No pasa nada, grumete. Bueno, sí pasa, pero finjamos que no.","Hasta el pulpo del fondo del mar se tapó los ojos.","Mal. Muy mal. Mi loro ya escribe tu epitafio.","¡Arrr! Falló tu respuesta, pero tu seguridad estuvo de diez.","Te hundiste más rápido que mi último sueldo.","El kraken te manda saludos. Y una carta de renuncia.","Casi, casi… casi en otro océano.");
+wait.push("Piensa bien, que no pienso comprarte otra neurona.","¿Te ayudo? No. Disfruto verte sufrir.","El globo y yo hacemos apuestas sobre cuándo te rindes.","Mi pata de palo contesta más rápido… y es de madera.","Sin presión, ¿eh? Solo el honor de toda la tripulación.","Elige con el corazón… o con el ron, como mi tío el capitán.","Tengo toda la eternidad. Tú, quince segundos.","Dicen que pensar duele. No te preocupes: no se nota.","Cuenta hasta tres y elige. Si sale mal, culpa al loro.");
+hurry.push("¡Rápido, grumete! Hasta el cangrejo ya se aburrió.","¡El globo está en sus últimos suspiros, como tu dignidad!","¡Elige ya o te vendo como carnada!","¡Tic, tac, tic, tac… y tú ahí, mirando como foca!");
+touts.push("¡BOOM! Y tú ahí, mirando como foca.","Se acabó el tiempo. Mi pata de palo ya habría terminado, y es de madera.","El globo reventó, igual que mi esperanza en ti.","Tiempo agotado. Te recomiendo cambiar de profesión: ¿pescadero, quizá?","¡PUM! Hasta el eco se burla de ti.");
+twistGood.push("…aunque yo sé que copiaste del loro.","No te emociones; hasta un reloj roto acierta.","Bien, pero sé más humilde, que me das envidia.");
+twistBad.push("No pasa nada, fallar es de valientes… y de despistados.","Sigue intentando, que el mar es grande… y tú, torpe, pero grande.","¡Ánimo! Un pirata cae siete veces y se levanta ocho… si no se ahoga.");
+plankLines.push("{m}. Camina por la tablita con gracia; el tiburón puntúa el estilo.","Con {m}, me temo que la tablita es tu destino. Yo traigo palomitas.","¡{m}! Los tiburones ya reservaron mesa para ti.","Con {m}, mejor aprende a nadar. O a estudiar. Lo que sea más fácil.");
+quips.push("¡Cuidado, que cojeo con estilo!","Dicen que perdí la pierna por un cocodrilo. Mentira: fue un gato.","¿Me prestas un zapato? Solo uso uno.","¡Voy por los algodones de azúcar!","Soy pirata, no payaso… aunque aquí cuesta notarlo.");
+startLines.push("¡Ahoy! Prepárate: aquí los que fallan caminan por la tablita.","¡Bienvenido, grumete! Te aviso: este barco no tiene botes salvavidas.");
+endMsgs.hi.push("¡Perfecto! Hasta me dieron ganas de ser tu grumete.");endMsgs.mid.push("Aprobaste, pero no te creas capitán… aún.");endMsgs.low.push("Tu barco apenas flota. Ponle cinta adhesiva.");endMsgs.zero.push("Cero… redondo… como mi paciencia.");
+
+const jokerLines=["¿Usas el comodín? Qué valiente… ¿o qué cobarde?","Te quité dos opciones. De nada, grumete flojo.","50/50: o aciertas o confirmas lo que ya sospechaba.","Comodín usado. Ahora ya no tienes excusas."];
+const lastLines=["¡Última pregunta! Que Neptuno te ampare… a mí ya no me contesta.","Ya casi llegas a puerto. O al fondo del mar. Tú dirás.","Última. Si fallas, lo disimulamos juntos."];
+const catBad={"Matemáticas":["¿Matemáticas? Yo cuento doblones y jamás me fallan.","Hasta mi loro suma mejor… y solo sabe contar hasta dos."],"Geografía":["¿Geografía? Con razón nunca encuentras el tesoro.","Tu sentido de ubicación es tan bueno como mi pierna izquierda."],"Historia":["¿Historia? Seguro creíste que Barbanegra era tu vecino.","Del pasado solo recuerdas qué comiste ayer… y ni eso."],"Ciencia":["Tu ciencia es tan sólida como mi barco de papel.","Eso no lo explica ni Einstein… bueno, él sí, tú no."],"Deportes":["¿Deportes? Con ese reflejo, ni a nadar sales.","Tu puntería es peor que un cañonazo sin pólvora."],"Arte y literatura":["Arte y letras… tu cerebro necesita museo urgente.","Hasta un cuadro colgado sabía más."],"Lenguaje":["¿Lenguaje? Con razón dices 'arrr' a todo.","Hasta mi loro habla mejor, y repite todo."],"Tecnología":["En tecnología eres tan hábil como yo con un celular… con el garfio.","Reinicia el cerebro, grumete, no responde."],"Piratas 🏴‍☠️":["¿Fallaste en piratas?! ¡Es mi tema! ¡Traición!","Eso es ofensa a la gente de mar. ¡A la tabla contigo!"],"Cultura mexicana":["¿Eso fallaste siendo de aquí? Ay, caramba.","Hasta el chile en nogada sabe más de México que tú."],"Naturaleza":["Tus conocimientos de naturaleza están secos como el desierto.","Hasta la medusa piensa más. ¡Y no tiene cerebro!"],"Cuerpo humano":["Ni tu propio cuerpo te conoces, grumete.","Eso te lo explica cualquier doctor… o este pirata, pero cobro."],"Mundo del circo":["¿Del circo? ¡Si estás en uno!","Un payaso decepcionado: eso eres hoy."]};
+good.push("¡Correcto! Te lo habría dado… si hubiera tenido tiempo de pensarlo.","Muy bien. Me avisas cuando falles, para no perderme el show.","Acertaste. No me gusta admitirlo, pero ahí está.","¡Esa! Tu suerte me da celos y mi ron también.","¡Sí señor! Ya merece una medalla de latón.","Acertado. El mar se inclina ante tu cerebro… un poquito.","¡Epa! Parece que traías el mapa bien guardado.","Eso fue correcto. Mi loro tomó nota y te odia un poco.");
+bad.push("Tu respuesta fue tan buena como un mapa dibujado por un pulpo.","¿Seguro que estudiaste? ¿O solo mirabas el mar?","Fallaste. Pero qué bonito fallar con tanta confianza.","Me dio tanta pena que hasta el loro se cubrió los ojos.","Esa respuesta navegó directo a las rocas.","Un consejo: la próxima vez, cierra los ojos y elige. Rinde más.","¡Incorrecto! Al menos entretienes a la tripulación.","Y yo que pensaba contratarte… de fregona.","Esa respuesta no flota ni con salvavidas.","Dicen que el error enseña. A ti te debe estar enseñando mucho.");
+wait.push("¿Sigues ahí o te comió el kraken?","Piensa rápido, que mi paciencia se hunde.","No sé qué es peor: tu duda o mi falta de palomitas.","Si lo sabes, di. Si no, finge seguridad. Así hago yo.","¿Te ayudo? Escoge la que más te guste. Total, nadie te juzga… yo sí.","Las cartas de navegación no se leen solas, grumete.","Mi pata de palo ya echó raíces esperando tu respuesta.");
+hurry.push("¡El globo ya suspira! ¡Apúrate o lo lloras!","¡Segundos, grumete! ¡Que no hay seguro de naufragios!","¡Tic tac! Hasta el cocodrilo del reloj se cansó.","¡Contesta ya! O el globo se casa con otro.");
+touts.push("¡Tiempo! Mientras pensabas, creció mi barba otro dedo.","El globo explotó. Tú también, pero de vergüenza.","¡Zas! Quedaste en blanco, como mi paga.");
+twistGood.push("…no sé quién te sopló, pero lo denuncio.","Bien, bien, ahora no te desmayes de la emoción.","Anotado: hoy no fallaste. Mañana veremos.");
+twistBad.push("Ánimo, que hasta los kraken fallan al agarrar barcos.","Tranquilo: aquí nadie te juzga. Solo el loro y yo.","No pasa nada. Respira, hidrátate y vuelve a fallar con más estilo.");
+cheer.push("¡Vamos, marinero, que el mar es tuyo!","Confío en ti. Casi tanto como en mi pata de palo.","¡Qué tripulante tan prometedor! ¡Sigue así!");
+swing.push("…lo siento, se me escapó el optimismo.","Ay, qué dije. Olvídalo, sigue igual de mal.","Perdón, tengo humor cambiante: es el ron.");
+quips.push("¿Alguien quiere comprar una pierna usada?","¡Camino a tomar sopa de algodón de azúcar!","Si me ves cojeando, soy pirata. Si no, igual.","Ojalá mi loro me hiciera ver menos ridículo.","¡Voy a la taquilla! ¿Los piratas pagan?");
+endMsgs.hi.push("¡Perfecto! Ni yo, que soy genial, lo hubiera logrado.");endMsgs.mid.push("¡Buen intento! Te falta algo de barba, pero lo demás va bien.");endMsgs.low.push("Sobreviviste. Es más de lo que esperaba.");endMsgs.zero.push("Cero. Lo tuyo no es mala suerte, es talento natural.");
+function useJoker(){if(window._jk||!$('next').classList.contains('hide'))return;const bs=[...document.querySelectorAll('.opt')];const w=[];qs[i].opts.forEach((o,k)=>{if(!o.c)w.push(k)});
+ shuf(w).slice(0,2).forEach(k=>{bs[k].style.visibility='hidden';bs[k].disabled=true});window._jk=1;$('joker').disabled=true;$('joker').textContent='🪙 Comodín usado';say(rnd(jokerLines),'bad');sfxClick()}
+(function(){const _q=window.startQuiz;window.startQuiz=function(){window._jk=0;const j=$('joker');j.disabled=false;j.textContent='🪙 Comodín 50/50';_q()};
+ const _s=window.show;window.show=function(){_s();if(i===qs.length-1)say(rnd(lastLines),'bad')};
+ const _p=window.pick;window.pick=function(n){_p(n);const L=log[log.length-1];if(!L)return;try{if(navigator.vibrate)navigator.vibrate(L.ok?40:[120,60,120])}catch(e){}
+  const cl=catBad[qs[i].cat];if(!L.ok&&cl&&Math.random()<.35)say(rnd(cl),'bad')};
+ const _t=window.timeout;window.timeout=function(){_t();try{if(navigator.vibrate)navigator.vibrate(220)}catch(e){}};
+ const _f=window.finish;window.finish=function(){_f();try{let best=0;try{best=+localStorage.getItem('feriaBest')||0}catch(e){}const rec=score>best;if(rec){try{localStorage.setItem('feriaBest',score)}catch(e){}}
+  const e=$('end');const txt=encodeURIComponent('Saqué '+score+'/'+qs.length+' en la Feria del Conocimiento 🎪🏴‍☠️ ¿Te atreves a superarme?');
+  e.querySelector('h2').insertAdjacentHTML('afterend','<p>🏆 Récord personal: '+Math.max(best,score)+(rec&&best>0?' ¡NUEVO RÉCORD!':'')+'</p>');
+  e.insertAdjacentHTML('beforeend','<a class="big share" target="_blank" rel="noopener" href="https://wa.me/?text='+txt+'">📲 Compartir en WhatsApp</a>');
+  if(rec&&best>0)setTimeout(()=>say('¡Nuevo récord! Hasta yo me asusté de tu suerte.','win'),1500)}catch(err){}}})();
+
+startLines.length=0;
+startLines.push("¡Bienvenido a bordo, grumete! Soy Razulillo, y aquí el que falla… ¡camina por la tablita!","¡Arrr! ¡Bienvenido a bordo! Suelta amarras, que zarpamos rumbo al conocimiento.","¡Ahoy, marinero! Bienvenido a bordo del barco más sabio… y más ridículo de los siete mares.","¡Por mil sirenas! Bienvenido a bordo. Agarra tu sable y tu cerebro, que ahí vamos.","¡Bienvenido a bordo, lobo de mar! Iza las velas y no te hundas a la primera.","¡Yo ho ho! Bienvenido a bordo. Soy Razulillo, y mi pata de palo y yo te vigilamos.","¡Bienvenido a bordo, polizón! Aquí no hay botes salvavidas, solo preguntas.");
+try{say(rnd(startLines))}catch(e){}
+
+var curMood=null,moodLeft=3,theme=null;
+const MOODS=[
+{n:'Alegre',e:'😄',bg:'#fff6a8',t:.9,dur:'.7s',intro:"¡Jajaja! De pronto me siento feliz como una lombriz… ¡hoy soy pura alegría!",
+ good:["¡JA JA JA! ¡Acertaste! ¡Qué día tan hermoso para ser pirata!","¡Bravo, bravo! Te daría un abrazo si no fuera por mi garfio… ah, no tengo.","¡Sí, sí, sí! ¡Mi corazón de lobo de mar late de alegría!","¡Eres lo máximo! Brindo con ron… digo, con jugo de uva."],
+ bad:["¡Ay, fallaste, pero qué lindo fallas! ¡Otra vez, campeón!","¡No pasa nada, grumete! El mar es grande y las olas son amigas.","¡Jejeje! ¡Casi! Bueno, nada que ver, pero con muchas ganas.","¡Ánimo! Los errores son doblones de experiencia."],
+ wait:["¡Tómate tu tiempo! Yo bailo mientras tanto 💃","¡Tú puedes, tú puedes! Tengo fe en ti, corazón.","¡Qué emoción! No sé la respuesta, pero me emociona."]},
+{n:'Gruñón',e:'😠',bg:'#ffb3b3',t:1.15,dur:'2.2s',intro:"¡Bah! Se me torció el humor. Ahora estoy de malas.",
+ good:["Bah. Acertaste. No se te suba a la cabeza.","Correcto… ¿y qué quieres, una medalla? Pues no hay.","Tsk. Suerte de principiante. Sigue.","Hmpf. Bien. Ahora deja de sonreír, me irritas."],
+ bad:["¡Mal! ¡MAL! ¡Mil veces mal, por las barbas de Neptuno!","¡Arrgh! Con esa cabeza ni para ancla sirves.","¡Fallaste! Ya me dio dolor en la pata de palo.","¡Incorrecto! Voy a gritarle al loro por tu culpa."],
+ wait:["¡Contesta ya! No tengo todo el día… ni toda la pata.","Mmm… esperando… y odiándolo.","Cada segundo que pierdes me sale una cana."]},
+{n:'Dramático',e:'🎭',bg:'#e3c9ff',t:1,dur:'1.2s',intro:"¡Siento que el destino me llama! ¡Seré dramático, queridos míos!",
+ good:["¡OH, GLORIA! Tu inteligencia ha iluminado esta noche oscura.","Una lágrima corre por mi mejilla. ¡Qué belleza de respuesta!","¡Que suenen los tambores! Los dioses del mar te aplauden.","Ah, la perfección existe… y viste de grumete."],
+ bad:["¡OH, DESGRACIA! Mi corazón se parte en mil doblones.","¡Traición! Mi fe en la humanidad se hunde con tu respuesta.","¡No puedo más! Me desmayo. Ahí va mi último suspiro.","¡Ay de mí, ay de ti, ay de este barco que naufraga!"],
+ wait:["Se acerca el momento… el destino pende de un hilo.","¡La tensión! ¡La angustia! ¡El suspenso me mata!","Silencio… el mar contiene el aliento…"]},
+{n:'Mareado',e:'🌀',bg:'#c8f7d4',t:.95,dur:'1.6s',intro:"Uy… el barco se movió… o fui yo… creo que me mareé.",
+ good:["¡Wuuu! ¡Acertaste! O eso creo… ¿por qué hay dos de ti?","Correcto… hips… perdón, fue el oleaje.","¡Bien! ¿Quién movió el barco? Ah, fui yo celebrando.","¡Esa! Me mareé de felicidad… o de ron. O de ambos."],
+ bad:["Fallaste… creo. Todo da vueltas, no sé.","¿Mal? ¿Bien? No sé, mi ojo de vidrio se cayó.","Incorrecto… espera… ¿quién es el payaso? ¿Yo?","Oops, ¿eso fue un error? Me caí y no vi."],
+ wait:["Piensa… yo mientras me siento un ratito… ¡ay!","¿Dónde estaba? ¡Ah, sí, tu respuesta!","Cinco segundos… tres… siete… ¿qué decía?"]},
+{n:'Filósofo',e:'🤔',bg:'#d6e8ff',t:1.05,dur:'1.8s',intro:"Hmm… de pronto me volví pensador. ¿Qué es la vida sino un mar sin mapa?",
+ good:["Acertaste. Como dice el mar: toda ola llega a su orilla.","Correcto. ¿Fue el conocimiento… o el destino? Hmm.","Bien. Pero ¿qué es la verdad sino un mapa sin tesoro?","Correcto. Y sin embargo, ¿quién responde y quién es respondido?"],
+ bad:["Fallaste. Pero ¿existe realmente el error, o solo la perspectiva?","Incorrecto. Como dice el sabio loro: 'galleta, galleta'.","Te equivocaste. El fracaso es el ancla que nos recuerda quiénes somos.","Mal… pero toda caída es una forma de volar, sin alas ni sentido."],
+ wait:["El tiempo es una ilusión… pero el globo es muy real.","Elige. Todo camino lleva al mar… o al abismo.","Piensa. ¿Quién eres tú para dudar? ¿Quién soy yo para esperar?"]},
+{n:'Presumido',e:'😎',bg:'#ffe9a8',t:.9,dur:'1s',intro:"Mírenme: hoy amanecí brillante. Y guapo. Más que de costumbre.",
+ good:["Acertaste. Obvio. Aprendiste de mí, el más listo de la feria.","Bien. Casi tan bien como lo habría hecho yo, el genio de los mares.","Correcto. Se nota que te enseñó un maestro… yo.","¡Eso! Seguro porque te inspiró mi elegancia."],
+ bad:["Fallaste. Yo jamás fallo. Es un don.","Incorrecto. Yo lo habría sabido en medio segundo, con una pierna.","Mal. Pero tranquilo, no todos nacen tan brillantes como yo.","Fallo detectado. Mi cerebro superior lo lamenta… poco."],
+ wait:["Tómate tu tiempo. Yo ya la sabía desde antes de nacer.","Qué difícil, ¿verdad? Para mí es un juego de niños.","Observa, aprende… si es que puedes."]}];
+function moodPick(a){if(!curMood||Math.random()>.65)return null;const m=a===good?curMood.good:a===bad?curMood.bad:a===wait?curMood.wait:null;return m?m[Math.floor(Math.random()*m.length)]:null}
+function changeMood(announce){let m;do{m=MOODS[Math.floor(Math.random()*MOODS.length)]}while(m===curMood&&MOODS.length>1);curMood=m;try{$('clownsvg').style.animationDuration=m.dur}catch(e){}if(announce)say(m.intro,m.n==='Gruñón'||m.n==='Mareado'?'bad':'win')}
+(function(){const _s=window.say;window.say=function(m,mood){_s(m,mood);if(curMood){const b=$('say');b.innerHTML='<small style="display:block;opacity:.65;font-size:.7em">'+curMood.e+' Humor: '+curMood.n+'</small>'+m;b.style.setProperty('--bb',curMood.bg);b.style.background=curMood.bg}}})();
+(function(){const _q=window.startQuiz;window.startQuiz=function(){curMood=null;changeMood(false);moodLeft=2+Math.floor(Math.random()*2);theme=null;_q()};
+ const _sh=window.show;window.show=function(){_sh();if(i>0&&--moodLeft<=0){changeMood(true);moodLeft=2+Math.floor(Math.random()*2)}};
+ const _p=window.pick;window.pick=function(n){const qi=i;_p(n);const L=log[log.length-1];if(L&&!L.ok&&Math.random()<.25)setTimeout(()=>{if(i===qi)changeMood(true)},1800)}})();
+const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,11]};
+const MEL={w:[
+{m:[[2,1],[2,1],[4,1],[7,2],[4,1],[5,1],[5,1],[3,1],[2,3],[1,1],[1,1],[3,1],[6,2],[3,1],[4,1],[2,1],[1,1],[0,3]],c:[0,0,3,0,4,4,4,0]},
+{m:[[4,2],[2,1],[0,2],[2,1],[3,1],[3,1],[5,1],[4,3],[2,2],[0,1],[5,2],[3,1],[4,1],[2,1],[1,1],[0,3]],c:[0,0,3,0,0,3,4,0]},
+{m:[[0,1],[2,1],[4,1],[7,2],[4,1],[5,1],[7,1],[5,1],[4,3],[2,1],[4,1],[2,1],[3,1],[5,1],[3,1],[4,1],[1,1],[4,1],[0,3]],c:[0,0,3,0,0,3,4,0]},
+{m:[[7,1],[4,1],[7,1],[9,2],[7,1],[8,1],[5,1],[8,1],[7,3],[4,1],[2,1],[4,1],[5,1],[3,1],[5,1],[4,1],[1,1],[3,1],[0,3]],c:[0,0,3,0,0,3,4,0]}],
+m:[
+{m:[[4,1],[4,1],[4,2],[2,1],[2,1],[2,2],[4,1],[7,1],[4,1],[2,1],[0,4],[5,1],[5,1],[5,2],[3,1],[3,1],[3,2],[4,1],[2,1],[1,1],[3,1],[0,4]],c:[0,0,0,0,3,3,4,0]},
+{m:[[7,1],[4,1],[2,1],[4,1],[7,2],[4,2],[5,1],[3,1],[1,1],[3,1],[5,2],[3,2],[4,1],[4,1],[2,1],[2,1],[4,1],[7,1],[9,2],[7,1],[4,1],[1,1],[3,1],[0,4]],c:[0,0,3,3,0,0,4,0]}]};
+const TIMB=['caja','celesta','organillo'];
+function newTheme(){theme={key:[-4,-2,0,2,3,5][Math.floor(Math.random()*6)],B:.3+Math.random()*.14,timb:TIMB[Math.floor(Math.random()*3)],mode:Math.random()<.3?'min':'maj',meter:Math.random()<.65?'w':'m',n:0,last:null}}
+function dm(d){const s=SC[theme.mode],o=Math.floor(d/7);return 72+theme.key+s[((d%7)+7)%7]+12*o}
+function vtone(f,t,d,v,dest){const T=theme.timb;let parts=[[1,v],[2,v*.3]],type='sine';if(T==='celesta'){type='triangle';parts=[[1,v],[3,v*.18]]}else if(T==='organillo'){type='square';parts=[[1,v*.35]]}
+ parts.forEach(([k,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(dest);o.start(t);o.stop(t+d+.05)})}
+function musicLoop(t0){if(!musicOn||!AC||!window._mp)return;const now=AC.currentTime;if(typeof t0!=='number'||t0<now)t0=now+.08;if(!theme)newTheme();
+ const list=MEL[theme.meter];let mel;do{mel=list[Math.floor(Math.random()*list.length)]}while(list.length>1&&mel===theme.last);theme.last=mel;theme.n++;
+ const B=theme.B*(curMood?curMood.t:1),bpb=theme.meter==='w'?3:4,echo=theme.n%2===0;
+ const g=AC.createGain();g.gain.value=.9;g.connect(OUT());gs.push(g);if(gs.length>3)gs.shift();curG=g;
+ let b=0;mel.m.forEach(([d,l])=>{const f=mf(dm(d));vtone(f,t0+b*B,l*B*1.6,.3,g);if(echo)ptone(f/2,t0+b*B,l*B*1.2,.1,g);b+=l});
+ mel.c.forEach((r,n)=>{const bt=t0+n*bpb*B,root=mf(dm(r)-12),c1=mf(dm(r+2)-12),c2=mf(dm(r+4)-12);vtone(root,bt,.5,.26,g);
+  if(bpb===3){[1,2].forEach(k=>{ptone(c1,bt+k*B,.28,.1,g);ptone(c2,bt+k*B,.28,.1,g)})}
+  else{vtone(c2/ (r===0?1:1),bt+2*B,.4,.2,g);[1,3].forEach(k=>{ptone(c1,bt+k*B,.25,.1,g);ptone(c2,bt+k*B,.25,.1,g)})}});
+ const end=t0+b*B;mTimer=setTimeout(()=>musicLoop(end),Math.max(50,(end-AC.currentTime-1.2)*1000))}
+window.onerror=function(m,s,l){if(/ResizeObserver/.test(m))return true;let b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;top:0;left:0;right:0;background:#900;color:#fff;padding:6px;z-index:99;font-size:12px';document.body.appendChild(b)}b.textContent='Aviso técnico: '+m+' (línea '+l+')'};
+['fanfare','buzz','sfxClick','sfxTick','sfxWhoosh','sfxPop','sfxDrum','startMusic','musicLoop','stopMusic'].forEach(n=>{const f=window[n];window[n]=function(...a){if(!musicOn&&n!=='stopMusic')return;try{return f.apply(this,a)}catch(e){}}});
+(function(){const sq=startQuiz;window.startQuiz=function(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'});AC.resume&&AC.resume()}catch(e){AC=null}sq()}})();
+document.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('#intro .big');if(b)b.textContent='🎟️ ¡Entrar a la feria!'});
+
+function unlockAudio(){try{if(!AC)return;AC.resume&&AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(OUT());s.start(0)}catch(e){}}
+document.addEventListener('touchend',unlockAudio,{passive:true});document.addEventListener('click',unlockAudio);
+good.push('¡Bien, grumete! Te ganaste una pieza de a ocho.','¡Arrr! Eso estuvo mejor que mi mapa del tesoro.');bad.push('¡Por mil sirenas! Hasta mi loro contestó mejor.','Eso se hunde más rápido que mi barco de papel.');
+document.addEventListener('visibilitychange',()=>{try{if(!AC)return;if(document.hidden){AC.suspend()}else{AC.resume()}}catch(e){}});
+</script></body></html>
